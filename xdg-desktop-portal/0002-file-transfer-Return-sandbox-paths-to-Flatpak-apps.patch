@@ -1,0 +1,37 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Matthew Schwartz <matthew.schwartz@linux.dev>
+Date: Sat, 28 Nov 2026 10:56:34 -0800
+Subject: [PATCH] file-transfer: Return sandbox paths to Flatpak apps
+
+RetrieveFiles builds the paths it returns from the host mountpoint of
+the document portal. That only matches what a Flatpak app sees when
+XDG_RUNTIME_DIR is /run/user/UID, as Flatpak always mounts the app's
+documents at /run/flatpak/doc. With any other XDG_RUNTIME_DIR, files
+received through drag and drop or the clipboard can't be opened.
+
+Use xdp_desktop_app_info_get_doc_mountpoint() for the target app, like
+the desktop portals do since "document-portal: fix open-file for
+atypical XDG_RUNTIME_DIR".
+---
+ document-portal/file-transfer.c | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/document-portal/file-transfer.c b/document-portal/file-transfer.c
+index a49c1754..87bef2e6 100644
+--- a/document-portal/file-transfer.c
++++ b/document-portal/file-transfer.c
+@@ -316,7 +316,10 @@ file_transfer_execute (FileTransfer *transfer,
+ 
+   if (ids)
+     {
+-      const char *mountpoint = xdp_fuse_get_mountpoint ();
++      GAppInfo *target_info = xdp_app_info_get_gappinfo (target_app_info);
++      g_autofree char *mountpoint = NULL;
++
++      mountpoint = xdp_desktop_app_info_get_doc_mountpoint (G_DESKTOP_APP_INFO (target_info));
+       files = g_new (char *, n_fds + 1);
+       for (i = 0; i < n_fds; i++)
+         {
+-- 
+2.56.1
+
