@@ -5,11 +5,14 @@ pkgname=android-platform-tools
 url=https://developer.android.com/studio/releases/platform-tools
 _commit=a7d33a25ec1027b4f6502802b40b5fe71e2f976e
 pkgver=34.0.5+g${_commit:0:12}
-pkgrel=7
+pkgrel=8
 arch=('x86_64' 'aarch64')
 license=('Apache-2.0' 'PSF' 'public-domain' 'Khronos')
 makedepends=(7zip brotli libcap gtest lz4 libpng clang lld
              protobuf systemd-libs libusb pandoc python)
+provides=('android-tools')
+conflicts=('android-tools')
+replaces=('android-tools')
 depends=(python brotli libcap lz4 libpng protobuf systemd-libs libusb 'android-boringssl>=12' abseil-cpp)
 source=("android-platform-tools::git+https://github.com/evlav/deckard-android-platform-tools#commit=${_commit}"
         'squashfs-tools::git+https://android.googlesource.com/platform/external/squashfs-tools#commit=1b689b97a9d7fe9b32c1bd38b5a6440b08e309a2' # platform-tools-34.0.5
@@ -195,4 +198,7 @@ package() {
        -f ../package.mk install
 
   install -D -t $pkgdir/usr/share/doc/${pkgname} ../copyright
+
+  # Set symlink to adb for scrcpy
+  ln -s /usr/lib/android-sdk/platform-tools/adb $pkgdir/usr/bin/adb
 }
