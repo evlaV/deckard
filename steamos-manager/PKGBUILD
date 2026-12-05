@@ -1,10 +1,10 @@
 # Maintainer: Vicki Pfau <vi@endrift.com>
 
 pkgname=steamos-manager
-_commit=304a0816d6f6373d0c83fc5636f29b6df5e2838a
+_commit=82dba4d66beeced355917771f35dddf86cd6a82b
 _srctag=v26.4.1
 pkgver=${_srctag##v}
-pkgrel=5
+pkgrel=6
 pkgdesc='SteamOS Manager daemon for running various system management tasks'
 arch=('x86_64')
 url='https://store.steampowered.com/steamos/'
@@ -242,7 +242,7 @@ source=("$pkgname-$pkgver::git+https://github.com/evlav/deckard-steamos-manager.
         'zvariant-5.12.0.tar.gz::https://static.crates.io/crates/zvariant/5.12.0/download'
         'zvariant_derive-5.12.0.tar.gz::https://static.crates.io/crates/zvariant_derive/5.12.0/download'
         'zvariant_utils-3.4.0.tar.gz::https://static.crates.io/crates/zvariant_utils/3.4.0/download')
-sha256sums=('aa8a576b26c0818d6dc7f0855df4b0740d7ca73f628526fbb1f7be5f113ac568'
+sha256sums=('90e12685287ff5a12573d1ffc9ef5e69cc4117f86497eebb07dfe4ddbaa0e579'
             'ddd31a130427c27518df266943a5308ed92d4b226cc639f5a8f1002816174301'
             '940b3a0ca603d1eade50a4846a2afffd5ef57a9feac2c0e2ec2e14f9ead76000'
             '7f202df86484c868dbad7eaa557ef785d5c66295e41b460ef922eca0723b842c'
