@@ -2,7 +2,7 @@
 # Maintainer: Vivek Das Mohapatra <vivek.dasmohapatra@collabora.com>
 
 pkgname=steamos-customizations-deckard
-_srctag=deckard-20261201.1
+_srctag=deckard-20261205.1
 _srcver=${_srctag#deckard-}
 pkgver=${_srcver//-/.}
 pkgrel=5
