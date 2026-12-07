@@ -1,6 +1,6 @@
 pkgname=passt
-pkgver=2026_06_11.a9c61ff
-pkgrel=7
+pkgver=2026_12_04.a39d958
+pkgrel=8
 pkgdesc="Plug A Simple Socket Transport"
 arch=(x86_64 aarch64)
 url="https://passt.top/passt/about/"
@@ -14,10 +14,8 @@ optdepends=(
 )
 source=(
 	"$pkgname-$pkgver::git://passt.top/passt#tag=$pkgver"
-	"0001-Don-t-exclude-ephemeral-ports-in-scan-mode.patch"
 )
-sha512sums=('4e96e5f5d42a00fa1213af72f695937a3e39d766d48fd0a256c56debb6414b624e23de32f8e6037535de884bd81ade06f621ba108bc1af1b7d0fd260fd7450b2'
-            'b6574fb6f1437a76099e18ea4c71ce73b99c6246332ca24cb7693053b3c0aed38da0e6dcc97c35f53f6d436c81d6f7d255e334df60a940630a1fdf17ff7fbe74')
+sha512sums=('cb921a319d1080d4cd8247171a1f25313687d8bbdbf4c1fff3b1584f4f3f9a5868cc14fdf21872222d6a2d9873ded51c01716c32fbebc01a2b281aaba1a7ef68')
 
 prepare() {
   cd passt-$pkgver
