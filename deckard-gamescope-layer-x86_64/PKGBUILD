@@ -18,14 +18,18 @@ source=("git+https://github.com/ValveSoftware/gamescope.git#commit=${_commit}"
         "git+https://github.com/nothings/stb.git#commit=af1a5bc352164740c1cc1354942b1c6b72eacb8a"
         "git+https://github.com/g-truc/glm.git#commit=0af55ccecd98d4e5a8d1fad7de25ba429d60e863"
         "git+https://github.com/Joshua-Ashton/vkroots.git#commit=5106d8a0df95de66cc58dc1ea37e69c99afc9540"
-        "git+https://github.com/ValveSoftware/openvr.git#commit=ebd425331229365dc3ec42d1bb8b2cc3c2332f81")
+        "git+https://github.com/ValveSoftware/openvr.git#commit=ebd425331229365dc3ec42d1bb8b2cc3c2332f81"
+        # The WSI layer needs Vulkan-Headers 1.4.335 or newer for VK_EXT_present_timing, which is newer than
+        # what the x86_64 builder's repositories ship, so build against a vendored copy matching vkroots.
+        "vulkan-headers-1.4.335.tar.gz::https://github.com/KhronosGroup/Vulkan-Headers/archive/v1.4.335.tar.gz")
 sha256sums=('SKIP'
             'SKIP'
             'SKIP'
             'e39e0c91b297bfd707afcda84ecdc15a08c22e2ad4c347fc3533b1ed98fb3f85'
             '85f3e55fb527e9853bd4fc31300253587198831660a743eaa55f6b40fe1b9c90'
             '2bf3901caf740286ae4333b20628b3ea834a95c8c976f3e06647694a97d68fd1'
-            'd0a6ba96cd4b7718f7849f925168b871bfa355642be278c87d5ba1e2b755ffe1')
+            'd0a6ba96cd4b7718f7849f925168b871bfa355642be278c87d5ba1e2b755ffe1'
+            '8ee39bee575bdccc1ecacd0bdb26f181841de35d7409a3eca468c6b622daa2f1')
 
 prepare() {
     cd gamescope
@@ -47,6 +51,9 @@ prepare() {
 }
 
 build() {
+    # Pick up the vendored Vulkan-Headers ahead of the system copy
+    export CPPFLAGS+=" -I${srcdir}/Vulkan-Headers-1.4.335/include"
+
     mkdir build
     arch-meson --buildtype release --prefix /usr -Denable_gamescope=false -Denable_gamescope_wsi_layer=true gamescope build
     ninja -C build
