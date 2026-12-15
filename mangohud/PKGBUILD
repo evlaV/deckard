@@ -2,9 +2,9 @@
 # Contributor: Emil Velikov <emil.l.velikov@gmail.com>
 
 pkgname=('mangohud')
-_commit=e1430abaa024c57624661b99314ba8f2d4c06d03
-pkgver=0.8.4.r184.ge1430aba
-pkgrel=2
+_commit=136eea3d9aa85497bedfb9e8cfb230d643993a77
+pkgver=0.8.5.rc1.r48.g136eea3d
+pkgrel=1
 epoch=1
 pkgdesc="Vulkan and OpenGL overlay to display performance information"
 url="https://github.com/flightlessmango/MangoHud"
@@ -46,35 +46,23 @@ depends=(
 
 source=(
   "mangohud"::"git+https://github.com/flightlessmango/MangoHud.git#commit=$_commit"
-  "imgui-1.91.6.tar.gz::https://github.com/ocornut/imgui/archive/refs/tags/v1.91.6.tar.gz"
-  "implot-v0.16.zip::https://github.com/epezent/implot/archive/refs/tags/v0.16.zip"
-  "implot-v0.16-1-wrap.zip::https://wrapdb.mesonbuild.com/v2/implot_0.16-1/get_patch"
+  "imgui-1.92.5.tar.gz::https://github.com/ocornut/imgui/archive/refs/tags/v1.92.5.tar.gz"
+  "implot-0.17.tar.gz::https://github.com/epezent/implot/archive/refs/tags/v0.17.tar.gz"
   "vulkan-headers-1.4.346.tar.gz::https://github.com/KhronosGroup/Vulkan-Headers/archive/v1.4.346.tar.gz"
   "vulkan-utility-libraries-1.4.346.tar.gz::https://github.com/KhronosGroup/Vulkan-Utility-Libraries/archive/v1.4.346.tar.gz"
   # needed until we reach Meson 1.7.0
   "0001-meson-support-1.4-without-mangohud-next.patch"
-  # cgroup patches (https://github.com/flightlessmango/MangoHud/pull/2176)
-  "0001-memory-add-cgroup_mem-from-the-app-s-systemd-cgroup.patch"
-  "0002-params-show-cgroup-memory-on-steam-frame.patch"
-  # battery + charging state patches (https://github.com/flightlessmango/MangoHud/pull/2175)
-  "0001-battery-use-deckardcharger-status-on-steam-frame.patch"
-  "0002-battery-only-count-discharging-batteries-toward-drai.patch"
   # Steam Frame external battery pack
   "0001-battery-show-steam-frame-s-external-battery-pack.patch"
 )
 
 sha256sums=('SKIP'
-            'c5fbc5dcab1d46064001c3b84d7a88812985cde7e0e9ced03f5677bec1ba502a'
-            '24f772c688f6b8a6e19d7efc10e4923a04a915f13d487b08b83553aa62ae1708'
-            '1c6b1462066a5452fa50c1da1dd47fed841f28232972c82d778f2962936568c7'
+            '0eb50fe9aeba1a51f96b5843c7f630a32ed2e9362d693c61b87e4fa870cf826d'
+            '0aa3ff4fb97e553608e6758e77980eedf01745628fe6c025e647f941ae674127'
             '5bb77f5d7b460e255a9e51affc00d64354986b55cf577d8eab28529cad01fc80'
             '372eb525103ecb4e3a04d030b2a9778ebc67853bbdc82ce6747de3757d432ad9'
-            '857f1f8c376ffeb33de803cce07d81be7f6c924666aaf5000f60b75630bb55f1'
-            '0fc376e1f01402730bd9239373d9d54e8044294dc5faefe32cb3d39ddbaa428c'
-            'f640e446f0bce0792a696d6aade0668742b36621798c5ab93b3b3c222d35b0ec'
-            'f7bcfa96748b3305b2f89800226cd4e79998ff8c3b06d0fc76ae594bd1656ddf'
-            '91ff7fd2f4a0e1cc49b4bc97426fd8975006ad1d968e4ce947335f8f25f9855d'
-            '9b86fdb5571a6fe13b87b291b9a9d41cbb590442f35e4400ce66752c00491d31')
+            '939f50140f973537efd9fdacf7e2d2fb23c587b17416b41fbf672953b2a5d4c8'
+            'ee6acad624a13ae93251f7e359996d68161373d3472d77caae62547b97990479')
 
 # Get `download_git` available for use
 source /usr/share/makepkg/util/source.sh
@@ -106,9 +94,10 @@ prepare() {
   done
 
   # meson subprojects
-  ln -sfnv "$srcdir/imgui-1.91.6" subprojects/imgui-1.91.6
-  cp -rv subprojects/packagefiles/imgui-1.91.6/. subprojects/imgui-1.91.6/
-  ln -sfv "$srcdir/implot-0.16" subprojects
+  ln -sfnv "$srcdir/imgui-1.92.5" subprojects/imgui-1.92.5
+  cp -rv subprojects/packagefiles/imgui-1.92.5/. subprojects/imgui-1.92.5/
+  ln -sfnv "$srcdir/implot-0.17" subprojects/implot-0.17
+  cp -rv subprojects/packagefiles/implot-0.17/. subprojects/implot-0.17/
   ln -sfnv "$srcdir/Vulkan-Headers-1.4.346" subprojects/Vulkan-Headers-1.4.346
   cp -rv subprojects/packagefiles/vulkan-headers/. subprojects/Vulkan-Headers-1.4.346/
   ln -sfnv "$srcdir/Vulkan-Utility-Libraries-1.4.346" subprojects/Vulkan-Utility-Libraries-1.4.346

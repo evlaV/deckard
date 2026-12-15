@@ -1,4 +1,4 @@
-From 09cedbb3565d68a3bc1ea0f5b10f881258beeceb Mon Sep 17 00:00:00 2001
+From 1ff955e980f40e29694adbfaac334055e676e665 Mon Sep 17 00:00:00 2001
 From: Drew Gottlieb <drewg@valvesoftware.com>
 Date: Mon, 16 Nov 2026 15:21:26 -0800
 Subject: [PATCH] battery: show Steam Frame's external battery pack
@@ -24,10 +24,10 @@ headset.
  3 files changed, 107 insertions(+), 48 deletions(-)
 
 diff --git a/src/battery.cpp b/src/battery.cpp
-index b6b910a..aa2d9ba 100644
+index d8e9d1f9..68ebab80 100644
 --- a/src/battery.cpp
 +++ b/src/battery.cpp
-@@ -57,9 +57,27 @@ void BatteryStats::update() {
+@@ -63,9 +63,27 @@ void BatteryStats::update() {
          current_watt = getPower();
          current_percent = getPercent();
          remaining_time = getTimeRemaining();
@@ -54,11 +54,11 @@ index b6b910a..aa2d9ba 100644
 +
  float BatteryStats::getPercent()
  {
-     float charge_n = 0;
-@@ -207,6 +225,11 @@ float BatteryStats::getPower() {
- }
+     std::error_code ec;
+@@ -216,6 +234,11 @@ float BatteryStats::getPower() {
  
  float BatteryStats::getTimeRemaining() {
+     std::error_code ec;
 +    // On Steam Frame, show the same time Steam does. It's -1 while the internal battery isn't powering the headset (e.g. the external pack is).
 +    float deckard_secs = 0.0f;
 +    if (try_stof(deckard_secs, read_line("/run/deckardcharger/secs_until_shutdown_request")))
@@ -68,7 +68,7 @@ index b6b910a..aa2d9ba 100644
      float charge = 0.0f;
  
 diff --git a/src/battery.h b/src/battery.h
-index 47312bd..eb92665 100644
+index 47312bda..eb926656 100644
 --- a/src/battery.h
 +++ b/src/battery.h
 @@ -7,6 +7,7 @@ class BatteryStats{
@@ -92,10 +92,10 @@ index 47312bd..eb92665 100644
  
  extern BatteryStats Battery_Stats;
 diff --git a/src/hud_elements.cpp b/src/hud_elements.cpp
-index 530d4d1..713d220 100644
+index 7fa80e73..8ca5cff2 100644
 --- a/src/hud_elements.cpp
 +++ b/src/hud_elements.cpp
-@@ -1240,6 +1240,58 @@ void HudElements::vkbasalt(){
+@@ -1145,6 +1145,58 @@ void HudElements::vkbasalt(){
      }
  }
  
@@ -154,7 +154,7 @@ index 530d4d1..713d220 100644
  void HudElements::battery(){
  #ifdef __linux__
      if (Battery_Stats.batt_count > 0) {
-@@ -1250,27 +1302,7 @@ void HudElements::battery(){
+@@ -1155,27 +1207,7 @@ void HudElements::battery(){
              else
                  HUDElements.TextColored(HUDElements.colors.battery, "BATT");
              ImguiNextColumnOrNewRow();
@@ -183,7 +183,7 @@ index 530d4d1..713d220 100644
              if (Battery_Stats.current_watt != 0) {
                  if (HUDElements.params->enabled[OVERLAY_PARAM_ENABLED_battery_watt]){
                      ImguiNextColumnOrNewRow();
-@@ -1283,37 +1315,35 @@ void HudElements::battery(){
+@@ -1188,37 +1220,35 @@ void HudElements::battery(){
                      HUDElements.TextColored(HUDElements.colors.text, "W");
                      ImGui::PopFont();
                  }
@@ -247,5 +247,5 @@ index 530d4d1..713d220 100644
  
      }
 -- 
-2.53.0
+2.56.1
 
