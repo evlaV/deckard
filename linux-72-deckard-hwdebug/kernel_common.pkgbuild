@@ -1,5 +1,5 @@
 # When you update these values, reset `_pkgrel` below to `1`
-_commit=8f2aa5ee87577b06f0efdb66ebb3d0e2fe2519d2
+_commit=37f6fd35c446f1cbf39313d164f9396b02940f55
 _pkgver=7.2.0+g${_commit:0:12}
 _pkgrel=1
 
