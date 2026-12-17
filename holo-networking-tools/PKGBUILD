@@ -2,7 +2,7 @@
 
 pkgname='holo-networking-tools'
 pkgver=1.4
-pkgrel=1
+pkgrel=2
 pkgdesc='Holo networking tools'
 arch=('any')
 license=('LGPL2.1')

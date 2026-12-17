@@ -2,7 +2,7 @@
 
 pkgname='holo-debuginfod-config'
 pkgver=1.0
-pkgrel=1
+pkgrel=2
 pkgdesc='Configuration for debuginfod in Holo'
 arch=('any')
 license=('MIT')

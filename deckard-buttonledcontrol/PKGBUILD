@@ -3,7 +3,7 @@
 pkgname=deckard-buttonledcontrol
 _srctag=20250707.2
 pkgver=${_srctag//-/.}
-pkgrel=4
+pkgrel=5
 arch=('any')
 license=('MIT')
 pkgdesc="Deckard power button and LED controller"

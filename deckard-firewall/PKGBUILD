@@ -1,6 +1,6 @@
 pkgname=deckard-firewall
 pkgver=0.1
-pkgrel=4
+pkgrel=5
 arch=('any')
 license=('MIT')
 pkgdesc="Deckard Firewall Configuration"
