@@ -37,4 +37,4 @@ if [[ $# -eq 1 ]]; then
   esac
 fi
 
-echo "Usage: steamos-select-branch <-c|-l|rel|rc|beta|bc|preview|pc|main>" 1>&2
+echo "Usage: holo-select-branch <-c|-l|rel|rc|beta|bc|preview|pc|main>" 1>&2

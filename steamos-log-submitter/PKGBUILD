@@ -1,16 +1,15 @@
 # Maintainer: Vicki Pfau <vi@endrift.com>
 
 pkgname=steamos-log-submitter
-_commit=50d60e44a4a5673369f6fa0a34de420eb09a9bc2
-pkgver=0.8.3+g${_commit:0:12}
-pkgrel=4
+pkgver=0.8.4
+pkgrel=2
 pkgdesc="SteamOS Log Submitter"
 url="https://github.com/evlav/steamos-log-submitter"
 arch=('any')
 license=('LGPL2.1')
-source=("git+https://github.com/evlav/deckard-steamos-log-submitter.git#commit=$_commit")
-sha256sums=('SKIP')
-depends=('python>=3.13' 'python<3.15' 'python-dbus-next' 'python-httpx' 'python-minidump' 'python-psutil' 'python-pyalsa' 'python-pyelftools' 'systemd' 'google-breakpad')
+source=("git+https://github.com/evlav/steamos-log-submitter.git#tag=$pkgver")
+sha256sums=('766fd8ff6e682472852a4e2cc09661a43af90fe2d8f1834c3ec7d8f500f1a0ba')
+depends=('python>=3.14' 'python<3.15' 'python-dbus-next' 'python-httpx' 'python-minidump' 'python-psutil' 'python-pyalsa' 'python-pyelftools' 'systemd' 'google-breakpad')
 makedepends=('git' 'python-setuptools' 'python-wheel' 'python-pip')
 checkdepends=('python-pytest' 'python-pytest-asyncio')
 optdepends=('umr: enhanced amdgpu crash logging')

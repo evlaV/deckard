@@ -6,7 +6,7 @@ set -euo pipefail
 ## so we can test the flow of then updating from it to a day-1 update.
 
 # Usage:
-#   steamos-prepare-oobe-test [--factory-reset]
+#   holo-prepare-oobe-test [--factory-reset]
 #   reboot
 #
 # Pass `--factory-reset` to also factory reset your device at the same time.
@@ -55,7 +55,7 @@ cmd atomupd-manager custom-update "$url" || die "Install failed, see above."
 
 if [[ -n $arg_factory_reset ]]; then
     log "--factory-reset specified, requesting factory reset on next boot"
-    cmd steamos-factory-reset-config
+    cmd holo-factory-reset-config
 fi
 
 log "Other slot has been updated to $url and ready to be used as a OOBE image test"
@@ -63,4 +63,4 @@ log
 log "  Run \`reboot\` to boot into the OOBE, which will perform a day one update."
 log
 log "  To abort rebooting into the OOBE and retain the current update, run:"
-log "    sudo steamos-bootconf set-mode reboot"
+log "    sudo holo-bootconf set-mode reboot"

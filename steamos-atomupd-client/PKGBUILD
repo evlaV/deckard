@@ -1,36 +1,40 @@
 # Maintainer: Ludovico de Nittis <ludovico.denittis@collabora.com>
 
 pkgname=steamos-atomupd-client
-pkgver=0.20260331.1
-pkgrel=4
+pkgver=0.20261110.1
+pkgrel=1
 pkgdesc='SteamOS Atomic Update (client) - Atomic update client for SteamOS.'
 arch=('any')
 url='https://store.steampowered.com/steamos/'
 license=('LGPL2.1')
 makedepends=('git' 'python-setuptools')
-depends=('python>=3.13' 'python<3.15' 'rauc' 'python-semantic-version')
-optdepends=('desync')
+depends=('python>=3.14' 'python<3.15' 'rauc' 'python-semantic-version')
+optdepends=(
+  'desync'
+  'steamos-alias: for steamos-alias compatibility symlinks'
+)
 provides=("${pkgname}")
 conflicts=("${pkgname}")
 source=("${pkgname}::git+https://github.com/evlav/${pkgname%-client}.git#tag=v${pkgver}")
-sha256sums=('3781ac5bd21ebae7b9263cdc23563c699122e46248b5b2d080e1e8f0d9057f46')
+sha256sums=('870d6e7e260a8fe90a45581c467d1148c2dbf104e1bb389e83b610305694e053')
 
 build() {
-	cd "${pkgname}"
-	python setup.py build
+  cd "${pkgname}"
+  python setup.py build
 }
 
 package () {
-	cd "${pkgname}"
+  cd "${pkgname}"
 
-	python setup.py install --root="$pkgdir/" --optimize=1 --skip-build
+  python setup.py install --root="$pkgdir/" --optimize=1 --skip-build
 
-	install -Dm755 "bin/steamos-atomupd-client" "$pkgdir/usr/bin/steamos-atomupd-client"
-	install -Dm755 "bin/steamos-atomupd-mkmanifest" "$pkgdir/usr/bin/steamos-atomupd-mkmanifest"
-	install -Dm644 "completions/steamos-atomupd-client" "$pkgdir/usr/share/bash-completion/completions/steamos-atomupd-client"
-	install -Dm644 "completions/steamos-atomupd-mkmanifest" "$pkgdir/usr/share/bash-completion/completions/steamos-atomupd-mkmanifest"
-	install -dm755 "$pkgdir/usr/lib/steamos-atomupd"
-	install -dm755 "$pkgdir/etc/steamos-atomupd"
-	install -Dm644 "examples/client.conf" "$pkgdir/usr/share/steamos-atomupd-client/examples/client.conf"
-	install -Dm644 "examples/image.manifest.json" "$pkgdir/usr/share/steamos-atomupd-client/examples/image.manifest.json"
+  install -Dm755 "bin/holo-atomupd-client" "$pkgdir/usr/bin/holo-atomupd-client"
+  install -Dm755 "bin/holo-atomupd-mkmanifest" "$pkgdir/usr/bin/holo-atomupd-mkmanifest"
+
+  install -Dm644 "completions/holo-atomupd-client" "$pkgdir/usr/share/bash-completion/completions/holo-atomupd-client"
+  install -Dm644 "completions/holo-atomupd-mkmanifest" "$pkgdir/usr/share/bash-completion/completions/holo-atomupd-mkmanifest"
+  install -dm755 "$pkgdir/usr/lib/steamos-atomupd"
+  install -dm755 "$pkgdir/etc/steamos-atomupd"
+  install -Dm644 "examples/client.conf" "$pkgdir/usr/share/holo-atomupd-client/examples/client.conf"
+  install -Dm644 "examples/image.manifest.json" "$pkgdir/usr/share/holo-atomupd-client/examples/image.manifest.json"
 }

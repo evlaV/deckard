@@ -68,7 +68,7 @@ atomupd_args=()
 if [[ -n $beta ]]; then
   # The Steam client is not expected to use this option because it has been deprecated
   # a long time ago. We keep it around to err on the safe side. However it is now a no-op.
-  info "'--beta' is deprecated; use 'steamos-select-branch beta' then 'steamos-update'"
+  info "'--beta' is deprecated; use 'holo-select-branch beta' then 'holo-update'"
 fi
 
 check=$(atomupd-manager check)

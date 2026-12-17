@@ -16,18 +16,14 @@ Skip the directory subtest on portal interfaces older than version 4.
 
 (cherry picked from commit 5f19424bd6b726574d6fef648bf9a45c0a14ca0e)
 
-Backported to 1.16.3 from https://github.com/flatpak/flatpak/pull/6848:
-- One context line adjusted.
-- Leave out the tests and the CI workflow change.
+Backported to 1.18.6 from https://github.com/flatpak/flatpak/pull/6848:
+- Only the common/flatpak-run.c change; tests are not built.
 ---
- common/flatpak-run.c | 33 +++++++++++++++++----------------
- 1 file changed, 17 insertions(+), 16 deletions(-)
-
 diff --git a/common/flatpak-run.c b/common/flatpak-run.c
-index 1416fde..e9ddc92 100644
+index 8cff951a1..6a42580c0 100644
 --- a/common/flatpak-run.c
 +++ b/common/flatpak-run.c
-@@ -69,6 +69,7 @@
+@@ -70,6 +70,7 @@
  #include "session-helper/flatpak-session-helper.h"
  
  #define DEFAULT_SHELL "/bin/sh"
@@ -35,7 +31,7 @@ index 1416fde..e9ddc92 100644
  
  typedef FlatpakSessionHelper AutoFlatpakSessionHelper;
  G_DEFINE_AUTOPTR_CLEANUP_FUNC (AutoFlatpakSessionHelper, g_object_unref)
-@@ -1736,13 +1737,11 @@ add_monitor_path_args (gboolean      use_session_helper,
+@@ -1893,13 +1894,11 @@ add_monitor_path_args (gboolean      use_session_helper,
      }
  }
  
@@ -52,7 +48,7 @@ index 1416fde..e9ddc92 100644
  
    session_bus = g_bus_get_sync (G_BUS_TYPE_SESSION, NULL, NULL);
    if (session_bus)
-@@ -1773,20 +1772,22 @@ add_document_portal_args (FlatpakBwrap *bwrap,
+@@ -1930,20 +1929,22 @@ add_document_portal_args (FlatpakBwrap *bwrap,
              }
            else
              {
@@ -80,7 +76,7 @@ index 1416fde..e9ddc92 100644
  }
  
  #ifdef ENABLE_SECCOMP
-@@ -2480,7 +2481,7 @@ add_rest_args (FlatpakBwrap   *bwrap,
+@@ -2728,7 +2729,7 @@ add_rest_args (FlatpakBwrap   *bwrap,
                 const char     *app_id,
                 FlatpakExports *exports,
                 gboolean        file_forwarding,
@@ -89,7 +85,7 @@ index 1416fde..e9ddc92 100644
                 char           *args[],
                 int             n_args,
                 GError        **error)
-@@ -2491,7 +2492,7 @@ add_rest_args (FlatpakBwrap   *bwrap,
+@@ -2739,7 +2740,7 @@ add_rest_args (FlatpakBwrap   *bwrap,
    gboolean can_forward = TRUE;
    int i;
  
@@ -98,7 +94,7 @@ index 1416fde..e9ddc92 100644
      {
        g_message ("Can't get document portal mount path");
        can_forward = FALSE;
-@@ -2549,7 +2550,7 @@ add_rest_args (FlatpakBwrap   *bwrap,
+@@ -2800,7 +2801,7 @@ add_rest_args (FlatpakBwrap   *bwrap,
              return FALSE;
  
            basename = g_file_get_basename (file);
@@ -107,7 +103,7 @@ index 1416fde..e9ddc92 100644
  
            if (forwarding_uri)
              {
-@@ -2933,7 +2934,7 @@ flatpak_run_app (FlatpakDecomposed   *app_ref,
+@@ -3249,7 +3250,7 @@ flatpak_run_app (FlatpakDecomposed   *app_ref,
    g_autoptr(FlatpakContext) overrides = NULL;
    g_autoptr(FlatpakExports) exports = NULL;
    g_autofree char *commandline = NULL;
@@ -116,7 +112,7 @@ index 1416fde..e9ddc92 100644
    g_autofree char *app_extensions = NULL;
    g_autofree char *runtime_extensions = NULL;
    g_autofree char *runtime_ld_path = NULL;
-@@ -3416,7 +3417,7 @@ flatpak_run_app (FlatpakDecomposed   *app_ref,
+@@ -3851,7 +3852,7 @@ flatpak_run_app (FlatpakDecomposed   *app_ref,
      return FALSE;
  
    if (!sandboxed && !(flags & FLATPAK_RUN_FLAG_NO_DOCUMENTS_PORTAL))
@@ -124,8 +120,8 @@ index 1416fde..e9ddc92 100644
 +    document_portal_available = try_add_document_portal_args (bwrap, app_id);
  
    if (!flatpak_run_add_environment_args (bwrap, app_info_path, flags,
-                                          app_id, app_context, app_id_dir, previous_app_id_dirs,
-@@ -3506,7 +3507,7 @@ flatpak_run_app (FlatpakDecomposed   *app_ref,
+                                          app_id, app_context,
+@@ -3977,7 +3978,7 @@ flatpak_run_app (FlatpakDecomposed   *app_ref,
  
    if (!add_rest_args (bwrap, app_id,
                        exports, (flags & FLATPAK_RUN_FLAG_FILE_FORWARDING) != 0,

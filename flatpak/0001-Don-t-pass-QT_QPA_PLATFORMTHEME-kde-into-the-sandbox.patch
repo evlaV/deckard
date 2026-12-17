@@ -14,17 +14,18 @@ Drop the variable before applying the app's environment, so explicit
 theme from XDG_CURRENT_DESKTOP. Sessions that force the theme lose it
 inside the sandbox, including for KF6 apps that never hit the loop.
 ---
- common/flatpak-run.c | 4 ++++
- 1 file changed, 4 insertions(+)
+ common/flatpak-run.c | 5 +++++
+ 1 file changed, 5 insertions(+)
 
 diff --git a/common/flatpak-run.c b/common/flatpak-run.c
-index fe56025..1416fde 100644
+index 0bceca7a1..8cff951a1 100644
 --- a/common/flatpak-run.c
 +++ b/common/flatpak-run.c
-@@ -3214,6 +3214,10 @@ flatpak_run_app (FlatpakDecomposed   *app_ref,
-       app_files = g_object_ref (original_app_files);
+@@ -3624,6 +3624,11 @@ flatpak_run_app (FlatpakDecomposed   *app_ref,
      }
  
+   flatpak_run_apply_env_clear (bwrap, !!(flags & FLATPAK_RUN_FLAG_CLEAR_ENV));
++
 +  /* KF5 runtimes loop on tray icons under a forced KDE theme outside Plasma. */
 +  if (g_strcmp0 (g_environ_getenv (bwrap->envp, "QT_QPA_PLATFORMTHEME"), "kde") == 0)
 +    flatpak_bwrap_unset_env (bwrap, "QT_QPA_PLATFORMTHEME");
@@ -33,5 +34,5 @@ index fe56025..1416fde 100644
    flatpak_run_apply_env_vars (bwrap, app_context);
    flatpak_run_apply_env_prompt (bwrap, app_id);
 -- 
-2.56.0
+2.47.3
 

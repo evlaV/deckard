@@ -2,10 +2,10 @@
 
 set -euo pipefail
 
-echo "forwarding to steamos-readonly, update your scripts to invoke that directly!" >&2
+echo "forwarding to holo-readonly, update your scripts to invoke that directly!" >&2
 
 if [[ "${1:-}" == "--undo"* ]]; then
-	steamos-readonly enable
+	holo-readonly enable
 else
-	steamos-readonly disable
+	holo-readonly disable
 fi
