@@ -5,7 +5,7 @@ pkgname=android-platform-tools
 url=https://developer.android.com/studio/releases/platform-tools
 _commit=a7d33a25ec1027b4f6502802b40b5fe71e2f976e
 pkgver=34.0.5+g${_commit:0:12}
-pkgrel=8
+pkgrel=9
 arch=('x86_64' 'aarch64')
 license=('Apache-2.0' 'PSF' 'public-domain' 'Khronos')
 makedepends=(7zip brotli libcap gtest lz4 libpng clang lld
@@ -81,6 +81,7 @@ source=("android-platform-tools::git+https://github.com/evlav/deckard-android-pl
         'debian--adbd--adbd-allow-notifying-systemd.patch'
         'debian--adbd--adbd-usb-drop-property-monitor.patch'
         'debian--adbd--adbd-don-t-require-authorization-on-Linux.patch'
+        'deckard--system--protobuf-36-and-missing-headers.patch'
 )
 sha256sums=('SKIP'
             'SKIP'
@@ -148,7 +149,8 @@ sha256sums=('SKIP'
             'ecb4d8c94d7c8212cca846e3c3ccf0f692116e3ea5567ab3321133483c4dda4d'
             '28372b10c4479e91a273121bab3fdbac8905ed2d199536a8062e70baae112b37'
             '844a5f44c0a8bfc4b7baf1702b5a1c52813c89d84e5ac1838974ff8d6c973347'
-            'f33e0756422d04b832d9da4180c0897bb8be77c9f8b9f9108e86e20ac48dd1d7')
+            'f33e0756422d04b832d9da4180c0897bb8be77c9f8b9f9108e86e20ac48dd1d7'
+            '18bcbf40fba5e71c4b61edcb8f6823a9d947c1fd29aaf4d9e8c6cab960fa4847')
 
 prepare() {
   local patch=

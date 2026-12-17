@@ -1,14 +1,14 @@
 # Maintainer: Vicki Pfau (vi@endrift.com)
 
 pkgname=steamos-powerbuttond
-_commit=4403691ccffdbb85a9a0de6d9348b3d777d078d7
-pkgver=3.2+git${_commit:0:8}
-pkgrel=5
+_commit=034879a43569102e8b34133567e2c9db8c36d245
+pkgver=4.2+git${_commit:0:8}
+pkgrel=1
 arch=('aarch64' 'x86_64')
 url="https://github.com/evlav/deckard-powerbuttond"
 pkgdesc="Power button daemon for SteamOS"
 license=('BSD')
-depends=('libevdev' 'udev' 'gamescope')
+depends=('libevdev' 'systemd-libs' 'udev' 'gamescope')
 source=("steamos-powerbuttond::git+https://github.com/evlav/deckard-powerbuttond.git#commit=$_commit")
 replaces=('powerbuttond')
 conflicts=('powerbuttond')
