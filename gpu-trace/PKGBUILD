@@ -3,7 +3,7 @@
 
 pkgname=gpu-trace
 pkgver=2.14
-pkgrel=1.7
+pkgrel=1.8
 pkgdesc="GPU Trace capture tool"
 arch=('any')
 url="https://github.com/lostgoat/gpu-trace"
