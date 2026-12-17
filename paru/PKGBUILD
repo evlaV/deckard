@@ -7,7 +7,7 @@
 
 pkgname=paru
 pkgver=2.2.0
-pkgrel=1
+pkgrel=2
 arch=('i686' 'pentium4' 'x86_64' 'arm' 'armv7h' 'armv6h' 'aarch64')
 pkgdesc='Feature packed AUR helper'
 url='https://github.com/Morganamilo/paru'
