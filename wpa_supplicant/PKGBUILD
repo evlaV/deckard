@@ -5,7 +5,7 @@
 
 pkgname=wpa_supplicant
 pkgver=2.12
-pkgrel=1.5 # Deckard: guard FT-SAE in AP mode
+pkgrel=1.6 # Deckard: guard FT-SAE in AP mode
 epoch=2
 pkgdesc='A utility providing key negotiation for WPA wireless networks'
 url='https://w1.fi/wpa_supplicant/'
