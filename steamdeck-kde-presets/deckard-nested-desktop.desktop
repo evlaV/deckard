@@ -28,20 +28,20 @@ Name[tr]=Masaüstü
 Name[uk]=Робочий стіл
 Name[vi]=Desktop
 Name[id]=Desktop
-Exec=steamos-nested-desktop
+Exec=holo-nested-desktop
 Categories=Utility;
 
 # Regular icon/logo. Any size, 1:1.
 Icon=desktop
 
 # 600x900px Capsule Art
-X-Steam-Library-Capsule=/usr/share/applications/steam/steamos-nested-desktop/capsule.png
+X-Steam-Library-Capsule=/usr/share/applications/steam/holo-nested-desktop/capsule.png
 # 3840x1240 Hero Art Background
-X-Steam-Library-Hero=/usr/share/applications/steam/steamos-nested-desktop/hero.png
+X-Steam-Library-Hero=/usr/share/applications/steam/holo-nested-desktop/hero.png
 # 1280x720 Logo
-X-Steam-Library-Logo=/usr/share/applications/steam/steamos-nested-desktop/logo.png
+X-Steam-Library-Logo=/usr/share/applications/steam/holo-nested-desktop/logo.png
 # 1280x720 Store Logo (Horizontal Capsule)
-X-Steam-Library-StoreCapsule=/usr/share/applications/steam/steamos-nested-desktop/store-logo.png
+X-Steam-Library-StoreCapsule=/usr/share/applications/steam/holo-nested-desktop/store-capsule.png
 
 # What controller preset to use.
 X-Steam-Controller-Template=Desktop

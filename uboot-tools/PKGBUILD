@@ -19,6 +19,10 @@ validpgpkeys=('1A3C7F70E08FAB1707809BBF147C39FF9634B72C')
 options=(!lto)
 sha1sums=('SKIP')
 
+prepare() {
+  _uboot_fix_pylibfdt
+}
+
 build() {
   # Holo disable mold to fix build error
   export LDFLAGS="${LDFLAGS//-fuse-ld=mold/}"
