@@ -9,6 +9,8 @@ pkgdesc='A tool and library for parsing and converting SPIR-V to other shader la
 arch=('x86_64')
 url='https://github.com/KhronosGroup/SPIRV-Cross/'
 license=('Apache-2.0')
+# Holo: GCC 16 hits an ICE in ipa-cp during the LTO link
+options=('!lto')
 depends=(
     'gcc-libs'
     'glibc')
