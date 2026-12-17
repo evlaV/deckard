@@ -24,6 +24,10 @@ _read_config_var() {
     grep "CONFIG_$1" "${srcdir}/u-boot/configs/${_UBOOT_CONFIG_NAME}" | cut -d= -f2-
 }
 
+prepare() {
+  _uboot_fix_pylibfdt
+}
+
 build() {
     mkdir -p "${srcdir}/build"
 
