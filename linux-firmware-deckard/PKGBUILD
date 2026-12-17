@@ -3,7 +3,7 @@
 pkgname=linux-firmware-deckard
 _commit=594f649dc68489760d5f2f1fca4fd542fb8e7858
 pkgver=20261023.1+git${_commit:0:8}
-pkgrel=1
+pkgrel=2
 pkgdesc="Firmware files for Linux"
 url="https://github.com/evlav/deckard-linux-firmware"
 license=('custom')

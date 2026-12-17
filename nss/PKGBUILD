@@ -3,11 +3,12 @@
 
 pkgbase=nss
 pkgname=(
-  nss
+  # disabling nss to not perturb the rest of the system
+  #nss
   ca-certificates-mozilla
 )
 pkgver=3.131.1
-pkgrel=1
+pkgrel=2
 pkgdesc="Network Security Services"
 url="https://firefox-source-docs.mozilla.org/security/nss/index.html"
 arch=(x86_64)
@@ -57,8 +58,8 @@ build() {
   cd ..
   ./bundle.sh
 
-  cd nss
-  ./build.sh "${buildsh_options[@]}"
+  #cd nss
+  #./build.sh "${buildsh_options[@]}"
 }
 
 package_nss() {

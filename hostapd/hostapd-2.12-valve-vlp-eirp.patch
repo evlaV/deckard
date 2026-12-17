@@ -1,8 +1,8 @@
 diff --git a/src/ap/ap_config.h b/src/ap/ap_config.h
-index ced2181ab..333f1fc3f 100644
+index 726262c81..46d69b9d6 100644
 --- a/src/ap/ap_config.h
 +++ b/src/ap/ap_config.h
-@@ -1269,6 +1269,23 @@ hostapd_set_oper_chwidth(struct hostapd_config *conf,
+@@ -1354,6 +1354,23 @@ hostapd_set_oper_chwidth(struct hostapd_config *conf,
  	conf->vht_oper_chwidth = oper_chwidth;
  }
  
@@ -27,10 +27,10 @@ index ced2181ab..333f1fc3f 100644
  hostapd_get_oper_centr_freq_seg0_idx(struct hostapd_config *conf)
  {
 diff --git a/src/ap/beacon.c b/src/ap/beacon.c
-index cec0c9829..4f5dcc42e 100644
+index 1a0ac922e..b6e4196de 100644
 --- a/src/ap/beacon.c
 +++ b/src/ap/beacon.c
-@@ -587,8 +587,10 @@ static size_t he_elem_len(struct hostapd_data *hapd)
+@@ -706,8 +706,10 @@ static size_t he_elem_len(struct hostapd_data *hapd)
  		 * default client with unit interpretation of regulatory
  		 * client EIRP */
  		if (hapd->iconf->reg_def_cli_eirp != -1 &&
@@ -44,23 +44,19 @@ index cec0c9829..4f5dcc42e 100644
  #endif /* CONFIG_IEEE80211AX */
  
 diff --git a/src/ap/ieee802_11.c b/src/ap/ieee802_11.c
-index 6c516bc8a..b4f38e41d 100644
+index dbba14cd5..debeb6f2e 100644
 --- a/src/ap/ieee802_11.c
 +++ b/src/ap/ieee802_11.c
-@@ -7132,11 +7132,15 @@ u8 * hostapd_eid_txpower_envelope(struct hostapd_data *hapd, u8 *eid)
+@@ -9188,8 +9188,11 @@ u8 * hostapd_eid_txpower_envelope(struct hostapd_data *hapd, u8 *eid)
+ 						       &max_eirp_power)) {
+ 			max_eirp_power = iconf->reg_def_cli_eirp;
+ 			if (max_eirp_power == -1 ||
+-			    !he_reg_is_sp(iconf->he_6ghz_reg_pwr_type))
++			    !(he_reg_is_sp(iconf->he_6ghz_reg_pwr_type) ||
++			      iconf->he_6ghz_reg_pwr_type ==
++			      HE_REG_INFO_6GHZ_AP_TYPE_VLP))
+ 				return eid;
++			tx_pwr_count = hostapd_get_tpe_count(iconf);
  		}
  
- 		if (iconf->reg_def_cli_eirp != -1 &&
--		    he_reg_is_sp(iconf->he_6ghz_reg_pwr_type))
-+		    (he_reg_is_sp(iconf->he_6ghz_reg_pwr_type) ||
-+		     iconf->he_6ghz_reg_pwr_type ==
-+		     HE_REG_INFO_6GHZ_AP_TYPE_VLP)) {
-+			tx_pwr_count = hostapd_get_tpe_count(iconf);
- 			eid = hostapd_add_tpe_info(
- 				eid, tx_pwr_count, REGULATORY_CLIENT_EIRP,
- 				REG_DEFAULT_CLIENT,
- 				hapd->iconf->reg_def_cli_eirp);
-+		}
- 
- 		return eid;
- 	}
+ 		return hostapd_add_tpe_info(eid, tx_pwr_count,

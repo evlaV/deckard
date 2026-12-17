@@ -1,6 +1,10 @@
 pkgname=openocd
+# Deckard: mash ships 1:0.12.0-6 (upstream 0.12.0 with an epoch). We build the
+# mhei linuxgpiod-v2 fork instead, so match mash's epoch and use a higher
+# pkgrel to keep our build preferred.
+epoch=1
 pkgver=0.12.0
-pkgrel=1.3
+pkgrel=6.1
 pkgdesc="Debugging, in-system programming and boundary-scan testing for embedded target devices"
 # Current tip of `linuxgpiodv2-emulate-v2-for-v1` branch
 _commit=64fb747da331793ccdbdc3b432f14d719fb0f81b

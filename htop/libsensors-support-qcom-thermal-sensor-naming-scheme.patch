@@ -8,10 +8,10 @@ Subject: [PATCH 1/1] libsensors: support qcom thermal sensor naming scheme
  1 file changed, 37 insertions(+)
 
 diff --git a/linux/LibSensors.c b/linux/LibSensors.c
-index 53734161..a245468c 100644
+index 55ebcf6a..01ac88e9 100644
 --- a/linux/LibSensors.c
 +++ b/linux/LibSensors.c
-@@ -128,6 +128,27 @@ int LibSensors_reload(void) {
+@@ -132,6 +132,27 @@ int LibSensors_reload(void) {
     return sym_sensors_init(NULL);
  }
  
@@ -39,8 +39,8 @@ index 53734161..a245468c 100644
  static int tempDriverPriority(const sensors_chip_name* chip) {
     static const struct TempDriverDefs {
        const char* prefix;
-@@ -142,6 +163,9 @@ static int tempDriverPriority(const sensors_chip_name* chip) {
-       { "acpitz",      1 },
+@@ -167,6 +188,9 @@ static int tempDriverPriority(const sensors_chip_name* chip) {
+       { "acpitz",             1 },
     };
  
 +   if (isQcomCpuThermalPrefix(chip->prefix,NULL))
@@ -49,7 +49,7 @@ index 53734161..a245468c 100644
     for (size_t i = 0; i < ARRAYSIZE(tempDrivers); i++)
        if (String_eq(chip->prefix, tempDrivers[i].prefix))
           return tempDrivers[i].priority;
-@@ -208,6 +232,19 @@ void LibSensors_getCPUTemperatures(CPUData* cpus, unsigned int existingCPUs, uns
+@@ -274,6 +298,19 @@ void LibSensors_getCPUTemperatures(CPUData* cpus, unsigned int existingCPUs, uns
           if (r != 0)
              continue;
  
@@ -66,9 +66,9 @@ index 53734161..a245468c 100644
 +            }
 +         }
 +
-          /* If already set, e.g. Ryzen reporting platform temperature for each die, use the bigger one */
-          if (isNaN(data[tempID])) {
-             data[tempID] = temp;
+          if (existingCPUs == 8) {
+             /* Map temperature values to Snapdragon 8cx cores */
+             if (String_startsWith(chip->prefix, "cpu") && chip->prefix[3] >= '0' && chip->prefix[3] <= '7' && String_eq(chip->prefix + 4, "_thermal")) {
 -- 
 2.43.0
 

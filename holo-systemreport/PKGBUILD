@@ -1,0 +1,63 @@
+# Author : Clayton Craft <clayton@igalia.com>
+
+pkgname='holo-systemreport'
+pkgver=1.24
+pkgrel=3.1
+pkgdesc='System report collection tool'
+arch=('x86_64' 'aarch64')
+license=('LGPL2.1')
+url='https://github.com/evlav/holo'
+conflicts=('steamos-systemreport')
+replaces=('steamos-systemreport')
+optdepends=(
+  'steamos-alias: for steamos-alias compatibility symlinks'
+)
+source=(
+  'holo-systemreport'
+  'holo-systemreport-privileged'
+  'com.steampowered.Holo.systemreport.policy'
+)
+sha256sums=('0cb57cd6ac7d95d194c49f007f8fc8abc58943ea60424fd16c0a07961eb80b18'
+            '98d53ed45c713a9bb3dd6ac1ae88d7bae6cd5249b2fff80d5ddcc03dc3620447'
+            '9e10afd6c6f396eb580e2ee1282d3f26ea0d6eebe2fed366d2c55411fe800ca0')
+
+package() {
+  depends=(
+    'bash'
+    'bluez-deprecated-tools'         # hcitool
+    'coreutils'                      # dd
+    'rauc'                           # rauc status
+    'upower'                         # upower
+    'wireplumber'                    # wpctl
+    'iputils'                        # ping
+    'iproute2'                       # ip
+    'iwd'                            # iwctl
+    'pciutils'                       # lspci
+    'usbutils'                       # lsusb
+    'systemd'                        # coredumpctl, journalctl
+    'procps-ng'                      # ps
+    'util-linux'                     # lsblk, hexdump
+    'parted'                         # parted
+    'smartmontools'                  # smartctl
+    'polkit'
+    'zstd'
+  )
+
+  if [[ "${CARCH}" == "x86_64" ]]; then
+    depends+=(
+      # Deckard: mash doesn't ship drm-info for aarch64
+      'drm-info'                       # drm_info
+      'steamos-customizations' # steamos-{readonly,dump-info}
+      'jupiter-hw-support'             # amd_system_info
+    )
+  elif [[ "${CARCH}" == "aarch64" ]]; then
+    depends+=(
+      'steamos-customizations-deckard' # steamos-{readonly,dump-info}
+    )
+  fi
+
+  install -Dm755 holo-systemreport -t "$pkgdir"/usr/bin/
+  install -Dm755 holo-systemreport-privileged -t "$pkgdir"/usr/bin/holo-polkit-helpers
+  install -m755 -d "$pkgdir"/usr/share/polkit-1/actions
+  install -m644 com.steampowered.Holo.systemreport.policy -t "$pkgdir"/usr/share/polkit-1/actions
+}
