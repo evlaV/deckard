@@ -2,7 +2,7 @@
 
 pkgname='steamos-passwd'
 pkgver=1.0
-pkgrel=5
+pkgrel=6
 pkgdesc='SteamOS password setter tool'
 arch=('any')
 license=('LGPL2.1')

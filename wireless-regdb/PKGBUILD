@@ -3,7 +3,7 @@
 
 pkgname=wireless-regdb
 pkgver=2026.05.30
-pkgrel=1.1
+pkgrel=1.2
 pkgdesc="Central Regulatory Domain Database"
 arch=('any')
 url="https://wireless.wiki.kernel.org/en/developers/regulatory/wireless-regdb"

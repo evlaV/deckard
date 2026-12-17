@@ -2,7 +2,7 @@
 
 pkgname=steamos-alias
 pkgver=2.0
-pkgrel=1
+pkgrel=2
 pkgdesc="Provides aliasing to legacy steamos naming for holo utilities."
 arch=(any)
 license=('MIT')
