@@ -1,6 +1,14 @@
 #!/bin/bash
 
+# Deckard wrapper around the upstream `holo-bootconf`: slot selection on
+# Deckard is handled by U-Boot/SPL via `splctl`, so the commands that matter
+# for A/B updates are translated to `splctl` here.  The upstream binary is
+# still invoked so that the EFI bootconf files are kept up to date.
+
 set -euo pipefail
+
+# The real, upstream `holo-bootconf` (moved here by the PKGBUILD)
+REAL_BOOTCONF="/usr/lib/holo-efi/holo-bootconf"
 
 PARTLABEL_DIR="/dev/disk/by-partlabel"
 PARTSETS_DIR="/dev/disk/by-partsets"
@@ -41,15 +49,43 @@ function set_active()
     splctl set-primary "${1}"
 }
 
-function dump_config()
+# `splctl` exits 0 even when it fails, and signals failure by printing
+# nothing, so treat empty output as an error.
+function splctl_get()
 {
+    local VAL
+    VAL="$(splctl "$@" 2>/dev/null)" || return 1
+    [[ -n "${VAL}" ]] || return 1
+    printf '%s\n' "${VAL}"
+}
+
+# Human-readable dump of the splctl / U-Boot slot state, for holo-dump-info.
+# Fails if splctl is unusable; individual missing values are reported as
+# "<unknown>" (e.g. `get-valid` and `get-bootfw-slot` print nothing when
+# there is no SPL environment partition).
+function dump_splctl_info()
+{
+    local PRIMARY NAME
+    if ! command -v splctl >/dev/null 2>&1; then
+        echo "splctl not found" >&2
+        return 1
+    fi
+    if ! PRIMARY="$(splctl_get get-primary)"; then
+        echo "splctl get-primary failed" >&2
+        return 1
+    fi
+
+    printf '%-16s %s\n' "primary:"     "${PRIMARY}"
+    printf '%-16s %s\n' "current:"     "$(splctl_get get-current || echo '<unknown>')"
+    local ROOT_SLOT
+    ROOT_SLOT="$(this_slot 2>/dev/null)" || true
+    printf '%-16s %s\n' "rootfs slot:" "${ROOT_SLOT:-<unknown>}"
+    printf '%-16s %s\n' "bootfw-slot:" "$(splctl_get get-bootfw-slot || echo '<unknown>')"
     for NAME in "${SLOT_NAMES[@]}"; do
-      echo "${NAME} boot-count $(splctl get-boot-count "${NAME}")"
-      echo "${NAME} state $(splctl get-state "${NAME}")"
-      echo "${NAME} valid $(splctl get-valid "${NAME}")"
+        printf '%-16s %s\n' "${NAME} state:"      "$(splctl_get get-state "${NAME}" || echo '<unknown>')"
+        printf '%-16s %s\n' "${NAME} boot-count:" "$(splctl_get get-boot-count "${NAME}" || echo '<unknown>')"
+        printf '%-16s %s\n' "${NAME} valid:"      "$(splctl_get get-valid "${NAME}" || echo '<unknown>')"
     done
-    echo "active primary $(splctl get-primary)"
-    echo "active bootfw-slot $(splctl get-bootfw-slot)"
 }
 
 function config_get()
@@ -75,7 +111,7 @@ function config_get()
 
 function config_set()
 {
-    # We only support `stemaos-bootconfig config --set state good/bad`.
+    # We only support `holo-bootconf config --set state good/bad`.
     if [[ "${1}" == "state" ]]; then
         splctl set-state "${TARGET_SLOT}" "${2}"
     fi
@@ -94,8 +130,8 @@ function config()
                 shift 3
                 ;;
             --image)
-                TARGET_SLOT="${1:-}"
-                shift 1
+                TARGET_SLOT="${2:-}"
+                shift 2
                 ;;
             *)
                 shift 1
@@ -104,9 +140,27 @@ function config()
     done
 }
 
-# Pass arguments through to the _real_ `steamos-bootconf`, so that we have
+# Find the command, skipping an initial `--image <slot>`
+if [[ "${1:-}" == "--image" ]]; then
+    PEEK_COMMAND="${3:-}"
+else
+    PEEK_COMMAND="${1:-}"
+fi
+
+case "${PEEK_COMMAND}" in
+    dump-config)
+        # Report the EFI bootconf state exactly as upstream does
+        exec "${REAL_BOOTCONF}" "$@"
+        ;;
+    dump-splctl-info)
+        dump_splctl_info
+        exit $?
+        ;;
+esac
+
+# Pass arguments through to the _real_ `holo-bootconf`, so that we have
 # the actual bootconf files put there in anticipation of switching to the EFI module
-/usr/lib/steamos-efi/steamos-bootconf "$@" >/dev/null 2>/dev/null || true
+"${REAL_BOOTCONF}" "$@" >/dev/null 2>/dev/null || true
 
 # Eat an initial `--image` if it exists:
 TARGET_SLOT="$(this_slot)"
@@ -117,7 +171,7 @@ fi
 
 # Take in a command
 COMMAND="${1:-config}"
-shift 1
+shift 1 || true
 if [[ "${COMMAND}" == "list-images" ]]; then
     list_slots
 elif [[ "${COMMAND}" == "this-image" ]]; then
@@ -126,7 +180,7 @@ elif [[ "${COMMAND}" == "selected-image" ]]; then
     active_slot
 elif [[ "${COMMAND}" == "set-mode" ]]; then
     # Set target slot as active
-    if [[ "${1}" == "reboot" ]]; then
+    if [[ "${1}" == "reboot" ]] || [[ "${1}" == "first-boot" ]]; then
         set_active "${TARGET_SLOT}"
 
     # Set the _other_ slot as active
@@ -142,12 +196,10 @@ elif [[ "${COMMAND}" == "set-mode" ]]; then
         config --set state good
 
     else
-        echo "WARN: steamos-bootconf Unimplemented mode '${1}'" >&2
+        echo "WARN: holo-bootconf Unimplemented mode '${1}'" >&2
     fi
 elif [[ "${COMMAND}" == "config" ]]; then
     config "$@"
-elif [[ "${COMMAND}" == "dump-config" ]]; then
-    dump_config
 else
-    echo "WARN: steamos-bootconf Unimplemented command '${COMMAND}'" >&2
+    echo "WARN: holo-bootconf Unimplemented command '${COMMAND}'" >&2
 fi
