@@ -1,7 +1,7 @@
 # Maintainer: Gabe Rowe <gaber@valvesoftware.com>
 pkgname=deckard-uboot-splctl
 pkgver=20260128.3
-pkgrel=6
+pkgrel=7
 arch=('aarch64')
 license=('GPL-2.0+')
 pkgdesc="Deckard second-stage bootloader controller"
