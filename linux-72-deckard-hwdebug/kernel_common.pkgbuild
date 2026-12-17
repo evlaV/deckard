@@ -1,7 +1,7 @@
 # When you update these values, reset `_pkgrel` below to `1`
 _commit=6b99cb25aacb942ac0fbccb3c0bb10f928a0e091
 _pkgver=7.2.0+g${_commit:0:12}
-_pkgrel=2
+_pkgrel=3
 
 # Everything below is shared by the linux-72-deckard kernel flavors (e.g.
 # `linux-72-deckard-hwdebug`), which are separate PKGBUILDs so that they can
