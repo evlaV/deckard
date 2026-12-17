@@ -6,7 +6,7 @@
 pkgname=rtkit
 _commit=cc4295e8be390282b3947807fbc2b16680b07e99
 pkgver=0.14
-pkgrel=5
+pkgrel=6
 pkgdesc="Realtime Policy and Watchdog Daemon"
 url="https://gitlab.freedesktop.org/pipewire/rtkit"
 arch=(x86_64)
@@ -24,7 +24,7 @@ makedepends=(
   systemd
   vim
 )
-source=("git+https://github.com/evlav/deckard-rtkit.git?_commit=${_commit}")
+source=("git+https://github.com/evlav/deckard-rtkit.git#commit=${_commit}")
 b2sums=('SKIP')
 validpgpkeys=(
   8218F88849AAC522E94CF470A5E9288C4FA415FA # Jan Alexander Steffens (heftig) <jan.steffens@gmail.com>
