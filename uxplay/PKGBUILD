@@ -1,7 +1,7 @@
 # Maintainer: Gabe Rowe <gaber@valvesoftware.com>
 pkgname=uxplay
 pkgver=1.74
-pkgrel=2
+pkgrel=3
 _srccommit=fbd040e70e754e01fa7e6df810fecd08b6484ada
 pkgdesc='UxPlay screen mirroring and audio streaming receiver'
 arch=('x86_64' 'aarch64')

@@ -6,29 +6,33 @@
 # Contributor: Will Rea <sillywilly@gmail.com>
 # Contributor: Valentine Sinitsyn <e_val@inbox.ru>
 
+# Holo: Include the 802.1X patch, until it can either be dropped or merged upstream
+# Holo: Include fix to allow NM to take over the autoconnect duty. Still TBD if this
+#       is a proper fix that can be sent upstream
+
 pkgbase=networkmanager
-_commit=cc35360ec5ba3040859aa62825e2d042c2396584
 pkgname=(
   networkmanager
   libnm
   nm-cloud-setup
   networkmanager-docs
 )
-pkgver=1.52.1
-pkgrel=1.7
+pkgver=1.58.1
+pkgrel=3.5
 pkgdesc="Network connection manager and user applications"
 url="https://networkmanager.dev/"
 arch=(x86_64)
 license=(LGPL-2.1-or-later)
 makedepends=(
-  python-packaging
   audit
   bash
+  bpf
+  clang
   curl
   dhcpcd
   dnsmasq
-  gcc-libs
   git
+  glib2
   glib2-devel
   glibc
   gobject-introspection
@@ -37,9 +41,12 @@ makedepends=(
   iptables
   iwd
   jansson
+  libbpf
+  libgcc
   libmm-glib
   libndp
   libnewt
+  libnvme
   libpsl
   libteam
   meson
@@ -52,13 +59,13 @@ makedepends=(
   perl-yaml
   polkit
   ppp
-  'python>=3.11'
+  'python>=3.14'
   'python<3.15'
   python-gobject
   readline
+  slang
   systemd
   systemd-libs
-  vala
   vala
   wpa_supplicant
 )
@@ -66,8 +73,101 @@ checkdepends=(
   libx11
   python-dbus
 )
-source=("NetworkManager::git+https://github.com/evlav/deckard-network-manager.git#commit=${_commit}")
-b2sums=('SKIP')
+source=(
+  "git+https://gitlab.freedesktop.org/NetworkManager/NetworkManager.git#tag=${pkgver/[a-z]/-&}"
+  # Holo: https://github.com/evlav/tasks/-/issues/520
+  # https://gitlab.freedesktop.org/NetworkManager/NetworkManager/-/merge_requests/1264
+  "0002-iwd-remove-8021X-unknown-network-restrictions.patch"
+  # Holo: part of https://github.com/evlav/tasks/-/work_items/725
+  # At the moment of writing this patch has not been sent upstream yet
+  # TBD if it should be reworked or if it's fine to send as-is
+  "0001-iwd-take-over-scanning-and-autoconnect-when-IWD-auto.patch"
+
+  # Holo: https://gitlab.steamos.cloud/holo-team/tasks/-/work_items/1457
+  # https://gitlab.freedesktop.org/NetworkManager/NetworkManager/-/merge_requests/2514
+  "0001-wifi-supplicant-scan-only-the-last-associated-freq.patch"
+
+  # Holo: https://gitlab.steamos.cloud/holo-team/tasks/-/work_items/1471
+  # Holo: https://gitlab.steamos.cloud/holo-team/tasks/-/work_items/2381
+  # Keep these patches for users who select iwd through developer settings
+  # in the steam client. They ensure saved networks are mirrored from
+  # wpa_supplicant to iwd and forgotten networks are removed from iwd.
+  # We may consider removing these patches in the future once we have verified
+  # that wpa_supplicant works reliably for all users. For now, as long as iwd
+  # remains available as an option, these patches should be kept.
+  "0001-iwd-mirror-wpa_supplicant-connections-into-IWD-profi.patch"
+  "0002-iwd-remove-IWD-profile-on-forget.patch"
+  "0001-iwd-create-the-IWD-directory-before-mirroring.patch"
+
+  # Holo: https://gitlab.steamos.cloud/holo-team/tasks/-/work_items/2308
+  # At the moment of writing this patch has not been sent upstream yet
+  "0001-wifi-iwd-fix-forget-connect-issue.patch"
+
+  # Holo: https://gitlab.steamos.cloud/holo-team/tasks/-/work_items/523
+  # https://gitlab.freedesktop.org/NetworkManager/NetworkManager/-/merge_requests/2455
+  "0001-wifi-iwd-retry-hidden-network-activation.patch"
+
+  # Holo: https://gitlab.steamos.cloud/holo-team/tasks/-/work_items/1457
+  # iwd: check for sae network type
+  # At the moment of writing this patch has not been sent upstream yet
+  "0001-iwd-check-for-sae-network-type.patch"
+
+  # Holo: https://gitlab.steamos.cloud/holo-team/tasks/-/work_items/2377
+  # This patch is backported from upstream and will be available in 1.60.0
+  # https://gitlab.freedesktop.org/NetworkManager/NetworkManager/-/commit/b645cc1c5d2b
+  "0001-l3cfg-update-the-ACD-defend-type-of-already-configur.patch"
+
+  # Holo: https://gitlab.steamos.cloud/holo-team/tasks/-/work_items/2311
+  "0001-wifi-schedule-an-unrestricted-scan-after-resume.patch"
+)
+b2sums=('71ca8a6b298df777841b6f5560bf6ef9100ac7b6b4c48a46c995685a53cb09732d1e8c6e4139f572bbb3f66352eb59737f260ca5738202591b4f25703976f141'
+        'acb84792effee07ff8853f85136d5fe2822f11810a82a6dbb071c9dba7051d9f5ad232e49442b78cf3b29f24caf9e947ee18941adbe3e1876c11f7212e055509'
+        '4e9d904527b8c7f85c68119c75cc92afba70948a188fa3c679e339171f68cf8da075ad4fcf04d1ed8ee11f4a2164c84010e1338552601d4a0a93da8a8ea1d662'
+        '83fa2db6a72c30a9ee636929d967fff75bccb2612d9ace5e3eed5b0917793e561aed244ebf62ebb51c2155567f0057bdcf41c717b5b1beaae05543b318fa705c'
+        'a700bf7a441b2dcc5aca0847936d890e07b9297970592945732107f90fdf6d0f7dc500f850aaf36d4af77c384905112543d267d3f3ba2214622f2da33f78fae4'
+        '97a27192ccc2cf37a7cc7cdccc4b867c127bcb2a698db1b4c529c3021e01ea5b6a61738f50f6c7c04acb6f72995583ecf1d0e6896b15b5cb7eee5f0cf404ed05'
+        'fcecdcb3fcd9a7507f9d236e965a64d18c870041a840341aa1777a0a881810c4eec274fbc3322efc0f4f5ad2b02fdf1185d617af79b2c6e737e6f09ca613308e'
+        'e5b1a720ed6111f4a7f8f041ce9b6fbd288c025605a1d34ab66bdf421d554ccb7d40e97e6e307b2f7634f6ef5a0f31da3fd8637b4b31b1a2ff9cee6f132839f8'
+        '634f6aa94a9692134006c0085f7a67c54c9d6d9fac158d601bca1e454eebce14fb99652d0db946283cd2230c4ae509b541c603348f7ba7b63b1e413245b268ac'
+        '94c62866bf2783a9acfa3507f45e7e7b3229fcb32fcd5d917538379f74ada851fb2a0be4028b96fe638df2e85afd1b1253dd4e3ed8a5e7fc98ebbaa56fe32310'
+        '1484b8ec774b4be33abcdc9a5aab26b6061d445b801a73cd9a1b963b24279128c957f2d2bff69c6620673cea5399d854c7a2de6d3cde58c63b272bb55473a165'
+        '8d1a98ddfe540f60472872cc2067c2ffb70ecaeda6338696d920d7ddb966679c32da7c22c67bdec93c6ecff925ab4172d63184158c7b6bf68d20b4d6399136dd')
+validpgpkeys=(
+  3D10AD045AB4AAFF8E8F36AF9B980AC2FB874FEB # Ana Cabral <acabral@redhat.com>
+  F07F7C1EABD382F81CBFBA3B998D4828CD7E1656 # Beniamino Galvani <bgalvani@redhat.com>
+  2B5F3B2028801E15F57AAA309906C97AA15D984F # Fernando Fernandez Mancera <ffmancera@riseup.net>
+  48FD6FAE515A77B48436821C8789567B8715CEBC # Gris Ge <fge@redhat.com>
+  ACFA41513D2854D0A72F55BE9A2C77A85F2D72FE # Ján Václav <jvaclav@redhat.com>
+  4B8EF9745A973724E965939189A2DA5AF73D5E3D # Lubomir Rintel <lkundrak@v3.sk>
+  E472337703D0C46002928B5790617850A125DE59 # Stanislas FAYE <sfaye@redhat.com>
+  49EA7C670E0850E7419514F629C2366E4DFC5728 # Thomas Haller <thaller@redhat.com>
+  07F9AEC86144386D9576210B66A44781B4EBC2D0 # Íñigo Huguet <ihuguet@redhat.com>
+  8D1F4C471D38D59A56301CEBE1974C8D8DD6ED2A # Filip Pokryvka <fpokryvk@redhat.com>
+  1CFF865BDF957BE935765BBD2E1878D078DEF7C6 # Íñigo Huguet <ihuguet@riseup.net>
+  8353041CB75BD30380E0C97CBB71790DF5ADC65C # Vladimír Beneš <vbenes@redhat.com>
+  100A50E46DC2C244F838DCBFABD48F465F4434BD # Josephine Pfeiffer <josie@redhat.com>
+)
+
+prepare() {
+  cd NetworkManager
+
+  # Fix test variable shadowing with newer GLib.
+  # https://gitlab.freedesktop.org/NetworkManager/NetworkManager/-/merge_requests/2548
+  git cherry-pick -n 4a2278970a8930d5fbedc21e5690bfd86f61567b
+
+  # Holo
+  patch -Np1 < ../0002-iwd-remove-8021X-unknown-network-restrictions.patch
+  patch -Np1 < ../0001-iwd-take-over-scanning-and-autoconnect-when-IWD-auto.patch
+  patch -Np1 < ../0001-wifi-supplicant-scan-only-the-last-associated-freq.patch
+  patch -Np1 < ../0001-iwd-mirror-wpa_supplicant-connections-into-IWD-profi.patch
+  patch -Np1 < ../0002-iwd-remove-IWD-profile-on-forget.patch
+  patch -Np1 < ../0001-wifi-iwd-fix-forget-connect-issue.patch
+  patch -Np1 < ../0001-wifi-iwd-retry-hidden-network-activation.patch
+  patch -Np1 < ../0001-iwd-check-for-sae-network-type.patch
+  patch -Np1 < ../0001-l3cfg-update-the-ACD-defend-type-of-already-configur.patch
+  patch -Np1 < ../0001-iwd-create-the-IWD-directory-before-mirroring.patch
+  patch -Np1 < ../0001-wifi-schedule-an-unrestricted-scan-after-resume.patch
+}
 
 build() {
   local meson_options=(
@@ -78,12 +178,13 @@ build() {
     -D dist_version="$pkgver-$pkgrel"
     -D session_tracking_consolekit=false
     -D suspend_resume=systemd
-    -D modify_system=true
+    -D polkit_noauth_group=wheel
     -D selinux=false
 
     # features
     -D iwd=true
     -D teamdctl=true
+    -D bpf-compiler=clang
 
     # configuration plugins
     -D config_plugins_default=keyfile
@@ -99,7 +200,6 @@ build() {
     -D more_asserts=no
     -D more_logging=false
     -D qt=false
-    -D tests=no
   )
 
   arch-meson NetworkManager build "${meson_options[@]}"
@@ -107,7 +207,7 @@ build() {
 }
 
 check() {
-  : # tests not built, disabled NMTST_FORCE_REAL_ROOT=1 meson test -C build --print-errorlogs
+  NMTST_FORCE_REAL_ROOT=1 meson test -C build --print-errorlogs
 }
 
 _pick() {
@@ -123,12 +223,14 @@ _pick() {
 package_networkmanager() {
   depends=(
     audit
+    bash
     curl
-    gcc-libs
     glib2
     glibc
     iproute2
     jansson
+    libbpf
+    libgcc
     libmm-glib
     libndp
     libnewt
@@ -139,6 +241,7 @@ package_networkmanager() {
     nspr
     nss
     readline
+    slang
     systemd-libs
     wpa_supplicant
   )
@@ -149,6 +252,7 @@ package_networkmanager() {
     'firewalld: firewall support'
     'iptables: connection sharing'
     'iwd: wpa_supplicant alternative'
+    'libnvme: NBFT support'
     'modemmanager: cellular network support'
     'nftables: connection sharing'
     'openresolv: alternative resolv.conf manager'
@@ -186,6 +290,7 @@ END
   _pick libnm usr/include/libnm
   _pick libnm usr/lib/girepository-1.0/NM-*
   _pick libnm usr/lib/libnm.*
+  _pick libnm usr/lib/nm-libnm-helper
   _pick libnm usr/lib/pkgconfig/libnm.pc
   _pick libnm usr/share/gir-1.0/NM-*
   _pick libnm usr/share/vala/vapi/libnm.*
@@ -203,9 +308,9 @@ END
 package_libnm() {
   pkgdesc="NetworkManager client library"
   depends=(
-    gcc-libs
     glib2
     glibc
+    libgcc
     nspr
     nss
     systemd-libs
@@ -221,9 +326,10 @@ package_nm-cloud-setup() {
   depends=(
     bash
     curl
-    gcc-libs
     glib2
     glibc
+    jansson
+    libgcc
     libnm
     networkmanager
   )
