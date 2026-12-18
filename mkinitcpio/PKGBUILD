@@ -5,8 +5,8 @@
 # Contributor: Thomas Bächler <thomas@archlinux.org>
 
 pkgname=mkinitcpio
-pkgver=41.1
-pkgrel=1.5
+pkgver=42.1
+pkgrel=1.1
 pkgdesc="Modular initramfs image creation utility"
 arch=('any')
 url='https://gitlab.archlinux.org/archlinux/mkinitcpio/mkinitcpio'
@@ -28,15 +28,14 @@ source=("git+$url.git#tag=v${pkgver}?signed"
         "0001-trigger.patch"
         # Deckard: log udevd output to /run/initramfs/udevd.log when not quiet
         "0002-udev-debugging.patch")
-sha512sums=('6a795ada3522b12e2e5d04d47314c8479eb4a7095b588d8fb6464569c2e7ec2014e5baae55c2138be0b6b8ba805bff34a029ab42a3fedc950d6e34bbb80db93b'
+sha512sums=('d98062aa8bccb439cbf964efc0c75520f7e6be4f67a2a9d0a4aedd815081596100655bebef1c6e823688ec32a6de0e5816c8102912104078b102e63f65417f80'
             '2dab6b9b3663ba8f22c08a3a31b40d0d3ba5311949581343322dfc685a1a8806d5bda3587378a0a8de37162fb65756414c3e3c8e7efe3e8a8ad52b29599bafd7'
             'b1d79bd006394b3ca6402369f722ab388e6b2f157e8c82bee7fa10a3bcb98c7e61d2fe8e23b8ae1398ca2c2324c206dfc53fabaa28827044ad56731f87941906')
-b2sums=('bda091e49685ddf242305e39e310d49f636c284c9d9e51882a55352e6fa9d9635422c94b30e94c42b2e07e8be633eb65bdfe96d2c9d90b2989351a9b5cfce4cc'
+b2sums=('ac13bea8601226a3f816cefcb8508c04bb58fdc18abffd50db3e4356367f5ed3b305b877d7643c5c95e890526356678b4d53b7fb61092daa22b85757467183d0'
         '8109d939f4d20eba27ed8c42e896be40cb98091a0550a69ab5706f57a8559c1b588e978cdeb3bc91a5587b61c08c13d3c67b02a91f6f522c2646b7e882343182'
         '62d0863b210fa3f4ec00c1bd2bae9dc4eba2cbe3c8963fd0910c724b68b74c8c6a65a45400365803076cdfaa4e9f250e8fe3194948da727722b34b5fe4f6fa8a')
 validpgpkeys=('ECCAC84C1BA08A6CC8E63FBBF22FB1D78A77AEAB'    # Giancarlo Razzolini
-              'C100346676634E80C940FB9E9C02FF419FECBE16'    # Morten Linderud
-	      'BB8E6F1B81CF0BB301D74D1CBF425A01E68B38EF')   # nl6720
+              'BB8E6F1B81CF0BB301D74D1CBF425A01E68B38EF')   # nl6720
 
 prepare() {
 	cd "$pkgname"
@@ -46,17 +45,14 @@ prepare() {
 }
 
 build(){
-	cd "$pkgname"
-	arch-meson -Dsystemd_hooks=true ../build
-	meson compile -C ../build
+	arch-meson -Dsystemd_hooks=true "$pkgname" build
+	meson compile -C build
 }
 
 check() {
-	cd "$pkgname"
-	meson test -C ../build
+	meson test -C build
 }
 
 package() {
-	cd "$pkgname"
-	meson install -C ../build --destdir "$pkgdir"
+	meson install -C build --destdir "$pkgdir"
 }
