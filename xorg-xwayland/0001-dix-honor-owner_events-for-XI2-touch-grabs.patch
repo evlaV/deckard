@@ -19,15 +19,10 @@ client already received the sequence as it would have without the grab
 and a replay to its selection would only repeat it.
 
 Signed-off-by: Matthew Schwartz <matthew.schwartz@linux.dev>
+[Deckard: rebased onto 24.1.15, where WindowGone() checks for a touch class first]
 ---
- Xi/exevents.c      | 30 ++++++++++++++++++----
- dix/events.c       | 32 ++++++++++++++++++++++-
- dix/touch.c        | 64 ++++++++++++++++++++++++++++++++++++++++++++--
- include/inputstr.h |  4 ++-
- 4 files changed, 121 insertions(+), 9 deletions(-)
-
 diff --git a/Xi/exevents.c b/Xi/exevents.c
-index 1991399ce..449eb2af8 100644
+index 0f3c5fb..71a36d6 100644
 --- a/Xi/exevents.c
 +++ b/Xi/exevents.c
 @@ -1078,8 +1078,6 @@ DeliverOneTouchEvent(ClientPtr client, DeviceIntPtr dev, TouchPointInfoPtr ti,
@@ -54,43 +49,43 @@ index 1991399ce..449eb2af8 100644
      }
      else {
          rc = dixLookupResourceByType((void **) win, listener->listener,
-@@ -2890,8 +2893,9 @@ WindowGone(WindowPtr win)
-             continue;
+@@ -2887,8 +2890,9 @@ WindowGone(WindowPtr win)
  
-         for (i = 0; i < t->num_touches; i++) {
--            SpritePtr sprite = &t->touches[i].sprite;
--            int j;
-+            TouchPointInfoPtr ti = &t->touches[i];
-+            SpritePtr sprite = &ti->sprite;
-+            int j, k;
+         if (t) {
+             for (i = 0; i < t->num_touches; i++) {
+-                SpritePtr sprite = &t->touches[i].sprite;
+-                int j;
++                TouchPointInfoPtr ti = &t->touches[i];
++                SpritePtr sprite = &ti->sprite;
++                int j, k;
  
-             for (j = 0; j < sprite->spriteTraceGood; j++) {
-                 if (sprite->spriteTrace[j] == win) {
-@@ -2899,6 +2903,22 @@ WindowGone(WindowPtr win)
-                     break;
+                 for (j = 0; j < sprite->spriteTraceGood; j++) {
+                     if (sprite->spriteTrace[j] == win) {
+@@ -2896,6 +2900,22 @@ WindowGone(WindowPtr win)
+                         break;
+                     }
                  }
++
++                /* An owner_events grab reporting on a window that left the
++                 * trace falls back to the grab window. */
++                for (j = 0; j < ti->num_listeners; j++) {
++                    TouchListener *listener = &ti->listeners[j];
++
++                    if (!listener->owner_events_win)
++                        continue;
++
++                    for (k = 0; k < sprite->spriteTraceGood; k++)
++                        if (sprite->spriteTrace[k] == listener->owner_events_win)
++                            break;
++
++                    if (k == sprite->spriteTraceGood)
++                        listener->owner_events_win = NULL;
++                }
              }
-+
-+            /* An owner_events grab reporting on a window that left the
-+             * trace falls back to the grab window. */
-+            for (j = 0; j < ti->num_listeners; j++) {
-+                TouchListener *listener = &ti->listeners[j];
-+
-+                if (!listener->owner_events_win)
-+                    continue;
-+
-+                for (k = 0; k < sprite->spriteTraceGood; k++)
-+                    if (sprite->spriteTrace[k] == listener->owner_events_win)
-+                        break;
-+
-+                if (k == sprite->spriteTraceGood)
-+                    listener->owner_events_win = NULL;
-+            }
          }
-     }
- }
+ 
 diff --git a/dix/events.c b/dix/events.c
-index d21e1894c..479683d65 100644
+index 8d8c401..f13d3d3 100644
 --- a/dix/events.c
 +++ b/dix/events.c
 @@ -1510,6 +1510,18 @@ CurrentOrOldMasterKeyboard(DeviceIntPtr dev)
@@ -157,10 +152,10 @@ index d21e1894c..479683d65 100644
                  mode = XIAcceptTouch;
                  /* NOTE: we set the state here, but
 diff --git a/dix/touch.c b/dix/touch.c
-index 44e615e0a..d9163f4f6 100644
+index d032501..098de2d 100644
 --- a/dix/touch.c
 +++ b/dix/touch.c
-@@ -652,6 +652,7 @@ TouchAddListener(TouchPointInfoPtr ti, XID resource, int resource_type,
+@@ -653,6 +653,7 @@ TouchAddListener(TouchPointInfoPtr ti, XID resource, int resource_type,
      ti->listeners[ti->num_listeners].state = state;
      ti->listeners[ti->num_listeners].type = type;
      ti->listeners[ti->num_listeners].window = window;
@@ -168,7 +163,7 @@ index 44e615e0a..d9163f4f6 100644
      ti->listeners[ti->num_listeners].grab = g;
      if (grab)
          ti->num_grabs++;
-@@ -693,14 +694,66 @@ TouchRemoveListener(TouchPointInfoPtr ti, XID resource)
+@@ -694,14 +695,66 @@ TouchRemoveListener(TouchPointInfoPtr ti, XID resource)
      return FALSE;
  }
  
@@ -237,7 +232,7 @@ index 44e615e0a..d9163f4f6 100644
      if (grab->grabtype == XI2) {
          if (!xi2mask_isset(grab->xi2mask, dev, XI_TouchOwnership))
              TouchEventHistoryAllocate(ti);
-@@ -715,6 +768,13 @@ TouchAddGrabListener(DeviceIntPtr dev, TouchPointInfoPtr ti,
+@@ -716,6 +769,13 @@ TouchAddGrabListener(DeviceIntPtr dev, TouchPointInfoPtr ti,
      /* grab listeners are always RT_NONE since we keep the grab pointer */
      TouchAddListener(ti, grab->resource, RT_NONE, grab->grabtype,
                       type, TOUCH_LISTENER_AWAITING_BEGIN, grab->window, grab);
@@ -252,7 +247,7 @@ index 44e615e0a..d9163f4f6 100644
  
  /**
 diff --git a/include/inputstr.h b/include/inputstr.h
-index 24dd48841..825df9358 100644
+index 24dd488..825df93 100644
 --- a/include/inputstr.h
 +++ b/include/inputstr.h
 @@ -309,7 +309,9 @@ typedef struct _TouchListener {
@@ -267,5 +262,5 @@ index 24dd48841..825df9358 100644
  } TouchListener;
  
 -- 
-2.55.0
+2.56.1
 
