@@ -3,7 +3,7 @@
 
 pkgname=rauc
 pkgver=1.15.2
-pkgrel=2.2
+pkgrel=2.3
 pkgdesc="Safe and secure software updates for embedded Linux"
 arch=(x86_64)
 url="https://rauc.io"

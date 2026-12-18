@@ -8,7 +8,7 @@ pkgname=(
   flatpak-docs
 )
 pkgver=1.18.6
-pkgrel=0.3 # Deckard: keep QT_QPA_PLATFORMTHEME=kde out of KF5 Flatpaks, load user overrides from /var/run, fix file forwarding in nested desktop
+pkgrel=0.4 # Deckard: keep QT_QPA_PLATFORMTHEME=kde out of KF5 Flatpaks, load user overrides from /var/run, fix file forwarding in nested desktop
 epoch=1
 pkgdesc="Linux application sandboxing and distribution framework (formerly xdg-app)"
 url="https://flatpak.org"
