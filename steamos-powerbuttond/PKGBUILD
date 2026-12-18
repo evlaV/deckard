@@ -3,7 +3,7 @@
 pkgname=steamos-powerbuttond
 _commit=034879a43569102e8b34133567e2c9db8c36d245
 pkgver=4.2+git${_commit:0:8}
-pkgrel=2
+pkgrel=3
 arch=('aarch64' 'x86_64')
 url="https://github.com/evlav/deckard-powerbuttond"
 pkgdesc="Power button daemon for SteamOS"
