@@ -1,14 +1,11 @@
 --- a/gdb/solib-svr4.c
 +++ b/gdb/solib-svr4.c
-@@ -3636,12 +3636,10 @@
+@@ -3625,9 +3625,10 @@
    if (solib == nullptr)
      return 0;
  
 -  /* This is always called for solibs with an associated objfile.  */
 -  gdb_assert (solib->objfile != nullptr);
--
--  svr4_info *info = get_svr4_info (solib->objfile->pspace ());
--  gdb_assert (info != nullptr);
 -
 +  /* The debug base comes from the link map, not the objfile, so this also
 +     works for solibs whose objfile could not be loaded (e.g. a PE module of
