@@ -1,17 +1,17 @@
 # Maintainer: Gabe Rowe (gaber@valvesoftware.com)
 
 pkgname=steamos-efi
-_srctag=20261013.1
+_srctag=20261218.1
 pkgver=${_srctag}
 pkgrel=4
 arch=('x86_64' 'aarch64')
-url='https://github.com/evlav/deckard-steamos-efi'
+url='https://github.com/evlav/steamos-efi'
 pkgdesc='Stage 1 bootloader for SteamOS 3+'
 license=('GPL2')
 depends=('efibootmgr' 'util-linux' 'coreutils')
 makedepends=('git' 'openssh' 'gnu-efi-libs' 'grub' 'fontconfig' 'noto-fonts')
 source=(
-	"git+https://github.com/evlav/deckard-steamos-efi.git#tag=${_srctag}"
+	"git+https://github.com/evlav/${pkgname}.git#tag=deckard-${_srctag}"
 	'holo-bootconf'
 	)
 sha512sums=('SKIP'
@@ -30,9 +30,11 @@ package() {
 	mv "$pkgdir/usr/sbin/"* "$pkgdir/usr/bin/"
 	rmdir "$pkgdir/usr/sbin/"
 
-	# Move the real `holo-bootconf` out of the way and replace it with our
-	# wrapper, which drives U-Boot/SPL slot selection through `splctl`
-	install -TDm755 "${pkgdir}/usr/bin/holo-bootconf" "${pkgdir}/usr/lib/holo-efi/holo-bootconf"
-	install -TDm755 "${srcdir}/holo-bootconf" "${pkgdir}/usr/bin/holo-bootconf"
-	ln -s holo-bootconf "${pkgdir}/usr/bin/steamos-bootconf"
+  # aarch64 doesn't have an EFI bootloader (yet)
+  if [[ "${CARCH}" == "aarch64" ]]; then
+    # Move the real `holo-bootconf` out of the way and replace it with our
+    # wrapper, which drives U-Boot/SPL slot selection through `splctl`
+    install -TDm755 "${pkgdir}/usr/bin/holo-bootconf" "${pkgdir}/usr/lib/holo-efi/holo-bootconf"
+    install -TDm755 "${srcdir}/holo-bootconf" "${pkgdir}/usr/bin/holo-bootconf"
+  fi
 }
