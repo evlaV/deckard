@@ -13,29 +13,36 @@
 pkgbase=pipewire
 pkgname=(
   pipewire
-  libpipewire
+
+  # splits
   alsa-card-profiles
-  #pipewire-docs
-  #pipewire-libcamera
-  pipewire-audio
+  gst-plugin-pipewire
+  libpipewire
   pipewire-alsa
+  pipewire-audio
+  # Deckard: docs and man pages are disabled, see build()
+  #pipewire-docs
   pipewire-ffado
-  # 2025-09-15: Disabling Jack on Deckard due to CI not able to package things that conflict with each other
-  #             Can reenable when this is fixed
-  #pipewire-jack-client
   pipewire-jack
+  # Deckard: pipewire-jack-client conflicts with pipewire-jack, which CI can't
+  #          package in one build
+  #pipewire-jack-client
+  #pipewire-libcamera
+  pipewire-netjack2
   #pipewire-onnx
   pipewire-pulse
   #pipewire-roc
-  gst-plugin-pipewire
-  pipewire-zeroconf
+  pipewire-system-services
   pipewire-v4l2
   pipewire-x11-bell
+  pipewire-zeroconf
+
+  # provider packages
   pipewire-session-manager
   pulse-native-provider
 )
-pkgver=1.6.8
-pkgrel=7
+pkgver=1.6.9
+pkgrel=1.1
 epoch=1
 pkgdesc="Low-latency audio/video router and processor"
 url="https://pipewire.org"
@@ -45,9 +52,8 @@ makedepends=(
   alsa-lib
   avahi
   bluez-libs
-  llvm-libs
-  clang
   dbus
+  dconf
   doxygen
   fftw
   git
@@ -62,11 +68,13 @@ makedepends=(
   libfdk-aac
   libffado
   libfreeaptx
+  libgcc
   liblc3
   libldac
   libmysofa
   libpulse
   libsndfile
+  libstdc++
   libusb
   libx11
   libxfixes
@@ -77,7 +85,7 @@ makedepends=(
   ncurses
   #onnxruntime
   opus
-  'python>=3.13'
+  'python>=3.14'
   'python<3.15'
   python-docutils
   python-packaging
@@ -96,46 +104,47 @@ checkdepends=(
   openal
 )
 source=(
-    "git+https://gitlab.freedesktop.org/pipewire/pipewire.git#tag=$pkgver"
-    # Holo
-    # Holo: Backport https://gitlab.freedesktop.org/pipewire/pipewire/-/merge_requests/2752
-    "0001-bluez-Add-A2DP-auto-quality-and-latency-profiles.patch"
+  "git+https://gitlab.freedesktop.org/pipewire/pipewire.git#tag=$pkgver"
+  pipewire-sysusers.conf
+  # Holo
+  # Holo: Backport https://gitlab.freedesktop.org/pipewire/pipewire/-/merge_requests/2752
+  "0001-bluez-Add-A2DP-auto-quality-and-latency-profiles.patch"
 
-    # Holo: Backport https://gitlab.freedesktop.org/pipewire/pipewire/-/merge_requests/2759
-    "0001-bluez-Increase-priority-of-A2DP-quality-and-latency-.patch"
-    "0002-bluez-Set-initial-profile-to-quality-A2DP.patch"
-    "0003-bluez-Discard-latency-and-quality-codecs-worse-than-.patch"
+  # Holo: Backport https://gitlab.freedesktop.org/pipewire/pipewire/-/merge_requests/2759
+  "0001-bluez-Increase-priority-of-A2DP-quality-and-latency-.patch"
+  "0002-bluez-Set-initial-profile-to-quality-A2DP.patch"
+  "0003-bluez-Discard-latency-and-quality-codecs-worse-than-.patch"
 
-    # Holo: https://gitlab.freedesktop.org/pipewire/pipewire/-/merge_requests/2835
-    "0001-spa-aec-webrtc-Actually-enable-adaptive-analog-contr.patch"
-    "0002-spa-aec-webrtc-Allow-enabling-AGC1-and-AGC2-independ.patch"
-    "0003-spa-aec-Expose-more-AGC-modes-as-configuration.patch"
-    # Holo: https://gitlab.freedesktop.org/pipewire/pipewire/-/merge_requests/2847
-    "0001-spa-aec-Fix-a-spurious-warning-while-parsing-args.patch"
-    # Holo: https://gitlab.freedesktop.org/pipewire/pipewire/-/commit/edb074f4385cd6f3161750c67f1fb9b2407733d5
-    "0001-spa-aec-Fix-log-topic-name.patch"
-    # Holo: TODO
-    "0001-spa-aec-Make-sure-webrtc-GainController1-settings-ac.patch"
-    "0001-spa-aec-Expose-more-webrtc-tunables.patch"
-    "0001-spa-aec-Add-a-setting-to-enable-GainController1-anal.patch"
-    "0001-spa-aec-Expose-some-WebRTC-AEC3-controls-as-config.patch"
-    "0001-WIP-spa-aec-Add-an-option-to-force-downmix-of-playba.patch"
-    "0001-spa-aec-Add-some-stats-logging-from-webrtc-audio-pro.patch"
-    # Holo: https://gitlab.freedesktop.org/pipewire/pipewire/-/merge_requests/2702
-    "0001-spa-json-Add-a-helper-method-to-shrink-an-object-str.patch"
-    "0002-audioconvert-Report-loaded-filter-graphs-in-props.patch"
+  # Holo: https://gitlab.freedesktop.org/pipewire/pipewire/-/merge_requests/2835
+  "0001-spa-aec-webrtc-Actually-enable-adaptive-analog-contr.patch"
+  "0002-spa-aec-webrtc-Allow-enabling-AGC1-and-AGC2-independ.patch"
+  "0003-spa-aec-Expose-more-AGC-modes-as-configuration.patch"
+  # Holo: https://gitlab.freedesktop.org/pipewire/pipewire/-/merge_requests/2847
+  "0001-spa-aec-Fix-a-spurious-warning-while-parsing-args.patch"
+  # Holo: https://gitlab.freedesktop.org/pipewire/pipewire/-/commit/edb074f4385cd6f3161750c67f1fb9b2407733d5
+  "0001-spa-aec-Fix-log-topic-name.patch"
+  # Holo: TODO
+  "0001-spa-aec-Make-sure-webrtc-GainController1-settings-ac.patch"
+  "0001-spa-aec-Expose-more-webrtc-tunables.patch"
+  "0001-spa-aec-Add-a-setting-to-enable-GainController1-anal.patch"
+  "0001-spa-aec-Expose-some-WebRTC-AEC3-controls-as-config.patch"
+  "0001-WIP-spa-aec-Add-an-option-to-force-downmix-of-playba.patch"
+  "0001-spa-aec-Add-some-stats-logging-from-webrtc-audio-pro.patch"
+  # Holo: https://gitlab.freedesktop.org/pipewire/pipewire/-/merge_requests/2702
+  "0001-spa-json-Add-a-helper-method-to-shrink-an-object-str.patch"
+  "0002-audioconvert-Report-loaded-filter-graphs-in-props.patch"
 
-    # Holo: https://gitlab.freedesktop.org/pipewire/pipewire/-/merge_requests/2776
-    "0001-tools-connect-to-the-manager-socket-by-default.patch"
+  # Holo: https://gitlab.freedesktop.org/pipewire/pipewire/-/merge_requests/2776
+  "0001-tools-connect-to-the-manager-socket-by-default.patch"
 
-    # Holo: Backport of https://gitlab.freedesktop.org/pipewire/pipewire/-/merge_requests/3004
-    "0001-bluez5-deal-with-asynchronous-device-and-node-remova.patch"
+  # Holo: Backport of https://gitlab.freedesktop.org/pipewire/pipewire/-/merge_requests/3004
+  "0001-bluez5-deal-with-asynchronous-device-and-node-remova.patch"
 
-    # Holo: Backport of https://gitlab.freedesktop.org/pipewire/pipewire/-/merge_requests/3054
-    "0001-spa-bluez5-use-a-unique-serial-for-device-and-transp.patch"
-
+  # Holo: Backport of https://gitlab.freedesktop.org/pipewire/pipewire/-/merge_requests/3054
+  "0001-spa-bluez5-use-a-unique-serial-for-device-and-transp.patch"
 )
-b2sums=('f4425c8fa9ab33918e52bb0c1272079dd510e1c08b1d228802ad60e7080629f1e82ec30f19dd9e344cd6476803773d79f50957ddfeecfc01d657550a712fd6ba'
+b2sums=('85867001aac9e81a015eb042bc4766cbb6c1755a809d4fdbd838bf5433596648d222f5afb88c9a06786c76901f32a270c6cf5499fa7e2f29890357293fd5d6f7'
+        'ea19c2cd60b7b9773b48b2a044c764fbec260ec356d4a0f66a31737015dad5f1509145bf97094988fc2ea55282e98d52df4448a80e46b9e3c2fef57345b87846'
         'b999796fc69ecd661b7cd761b98daf81412e4a02e649d74d8d8ec7d2c6cf0169f6062ea03131313a5b03a50529e956289baf0068f0631ea58243d42f1fae4d6e'
         'ba33b056d13739e24b7e6c46bf9268357eea5a989f8af5021c737978a9a0bd9fb9882cc7e2c6eb8477d7c1e50684c3083ea33123f29a949e600ee1849cfe5cdf'
         '2708c004cbfccc56b6342785f117f2f2ec16aba474df96acf4c9d028462b4c0b8f443f13f387465e24eb628f797615c58e91b53672e01729d18b46da72686d93'
@@ -152,7 +161,7 @@ b2sums=('f4425c8fa9ab33918e52bb0c1272079dd510e1c08b1d228802ad60e7080629f1e82ec30
         '1e3b83e81cc55c04a8896ce3cf9859e22505c5faf0d53c27b8b0cdbf4ce3063a82279d200662b794ebaaaac10530d1034d8d328478495cd473d39306d6790625'
         '515942c333c0a89381c1590e55e2b27b4d5bac60f3b88545b5847962a13ffb394b38d76fa53399ffa4bd00430a003cf9e3b3daedd356eab41e6d6a2d0e24b834'
         '1684ad70ce20a9620dcec2735ebdac79fb6d9aac76f3ee2a749cf8256fd4480880b9e236f8d3726a40c3f123f5d8f8b306afbe83eb798153aa4db76651ad243c'
-        'e55d799ff1a6d2d6052f8cdc7126316541488e2350fb685ef48b0302a2a317fb1150450b3e8d4d56874c6314fba7452f2d1823d0e905daa5a92ab69d1bf9de3a'
+        'c6892bb225dc40c0cbeb106317ba26366e9014bbf63d7fddb49ac524b1d814e6ad908b410739230b160c99b4367b93a89f39c5fd1b5dd21da0ef23b039791312'
         'c9786773085a34cbc92d2ef1ffb64a9bc4557978f0898768c72da06877379354f5190d0af7cf8de5b3e8d76f8b4ff3865db69614957979625a3fbfc5cdd50872'
         '0f045e54f8dd5812c92aecf76f9513ee5dbfdaa0cab1100dc3f3a34f4080c12ad1fa9d9109b23999cbb176f8f4e70897afacb4bb423e6b703b7cebee1b1f0561'
         '3bd2a2bd406aa4a1012b0949cddcff4eb395b6bb49544f9679c17435840748bd0ab5ff330c959afd27f0f23d5faf5d91c8b2134fe837fc7a09b516c378692c1d')
@@ -176,20 +185,21 @@ build() {
     -D bluez5-backend-native-mm=enabled
     -D bluez5-codec-lc3plus=disabled
     -D bluez5-codec-ldac-dec=disabled
-    # Disable docs for now, since doxygen in CI seems to not be happy
+    # Deckard: docs and man pages are disabled, since doxygen in CI is not happy
     -D docs=disabled
-    -D man=disabled
     -D jack-devel=true
     -D libjack-path=/usr/lib
+    -D man=disabled
     -D rlimits-install=false
     -D selinux=disabled
     -D session-managers=[]
     -D snap=disabled
+    -D systemd-system-service=enabled
     -D udevrulesdir=/usr/lib/udev/rules.d
-    # We don't use libcamera plugins
+    # Deckard: no libcamera, ROC or ONNX support
     -D libcamera=disabled
-    -Droc=disabled
-    -Donnxruntime=disabled
+    -D roc=disabled
+    -D onnxruntime=disabled
   )
 
   arch-meson pipewire build "${meson_options[@]}"
@@ -221,26 +231,26 @@ package_pipewire() {
   depends=(
     "libpipewire=$epoch:$pkgver-$pkgrel" lib$_pwname.so
     dbus libdbus-1.so
-    gcc-libs
-    glib2 libglib-2.0.so
     glibc
+    libgcc
     ncurses libncursesw.so
     readline libreadline.so
-    systemd-libs libsystemd.so libudev.so
   )
   optdepends=(
     'gst-plugin-pipewire: GStreamer plugin'
     'pipewire-alsa: ALSA configuration'
     'pipewire-audio: Audio support'
-    'pipewire-docs: Documentation'
+    #'pipewire-docs: Documentation'
     'pipewire-ffado: FireWire support'
     #'pipewire-jack-client: PipeWire as JACK client'
     'pipewire-jack: JACK replacement'
     #'pipewire-libcamera: Libcamera support'
+    'pipewire-netjack2: netJACK2 support'
     #'pipewire-onnx: ONNX filter support'
     'pipewire-pulse: PulseAudio replacement'
-    'pipewire-roc: ROC streaming'
+    #'pipewire-roc: ROC streaming'
     'pipewire-session-manager: Session manager'
+    'pipewire-system-services: System daemon (not recommended)'
     'pipewire-v4l2: V4L2 interceptor'
     'pipewire-x11-bell: X11 bell'
     'pipewire-zeroconf: Zeroconf support'
@@ -254,70 +264,34 @@ package_pipewire() {
   (
     cd "$pkgdir"
 
-    # Replace copies with symlinks
-    for _f in pipewire-{aes67,avb,pulse}; do
-      cmp usr/bin/pipewire usr/bin/$_f
-      ln -sf pipewire usr/bin/$_f
-    done
-
-    _pick lib usr/include/{$_pwname,$_spaname}
-    _pick lib usr/lib/$_spaname/libspa.so*
-    _pick lib usr/lib/lib$_pwname.so*
-    _pick lib usr/lib/pkgconfig/lib{$_pwname,$_spaname}.pc
-
     _pick acp usr/lib/udev
     _pick acp usr/share/alsa-card-profile
 
-    # Disable docs for now, see above
-    #_pick docs usr/share/doc
-
-    #_pick libcamera usr/lib/$_spaname/libcamera
+    _pick gst usr/lib/gstreamer-1.0
 
     #_pick onnx usr/lib/$_spaname/filter-graph/libspa-filter-graph-plugin-onnx.so
 
-    _pick audio usr/bin/pipewire-{aes67,avb}
+    _pick audio usr/bin/pipewire-aes67
     _pick audio usr/bin/pw-{cat,loopback,mididump,midi2play,midi2record,sysex}
     _pick audio usr/bin/pw-{dsd,enc,midi,}play
     _pick audio usr/bin/pw-{midi,}record
     _pick audio usr/bin/spa-{acp-tool,resample}
-    _pick audio usr/lib/alsa-lib
-    _pick audio usr/lib/$_pwname/libpipewire-module-avb.so
-    _pick audio usr/lib/$_pwname/libpipewire-module-echo-cancel.so
-    _pick audio usr/lib/$_pwname/libpipewire-module-fallback-sink.so
-    _pick audio usr/lib/$_pwname/libpipewire-module-filter-chain*.so
-    _pick audio usr/lib/$_pwname/libpipewire-module-loopback.so
-    _pick audio usr/lib/$_pwname/libpipewire-module-netjack2*.so
-    _pick audio usr/lib/$_pwname/libpipewire-module-parametric-equalizer.so
-    _pick audio usr/lib/$_pwname/libpipewire-module-pipe-tunnel.so
-    _pick audio usr/lib/$_pwname/libpipewire-module-protocol-simple.so
     _pick audio usr/lib/$_pwname/libpipewire-module-rtp-{sap,sink,source}.so
-    _pick audio usr/lib/$_pwname/libpipewire-module-vban*.so
-    _pick audio usr/lib/$_spaname/{aec,alsa,audio*,avb,bluez5,filter-graph}
-    _pick audio usr/lib/systemd/user/filter-chain.service
+    _pick audio usr/lib/$_spaname/aec/libspa-aec-webrtc.so
+    _pick audio usr/lib/$_spaname/{alsa,bluez5,filter-graph}
+    _pick audio usr/lib/alsa-lib
+    _pick audio usr/share/$_spaname/bluez5
     _pick audio usr/share/alsa
     #_pick audio usr/share/man/man1/pw-{cat,loopback,mididump}.1
     #_pick audio usr/share/man/man1/spa-{acp-tool,resample}.1
-    #_pick audio usr/share/man/man5/pipewire-filter-chain.conf.5
-    #_pick audio usr/share/man/man7/libpipewire-module-avb.7
-    #_pick audio usr/share/man/man7/libpipewire-module-echo-cancel.7
-    #_pick audio usr/share/man/man7/libpipewire-module-fallback-sink.7
-    #_pick audio usr/share/man/man7/libpipewire-module-filter-chain*.7
-    #_pick audio usr/share/man/man7/libpipewire-module-loopback.7
-    #_pick audio usr/share/man/man7/libpipewire-module-netjack2*.7
-    #_pick audio usr/share/man/man7/libpipewire-module-parametric-equalizer.7
-    #_pick audio usr/share/man/man7/libpipewire-module-pipe-tunnel.7
-    #_pick audio usr/share/man/man7/libpipewire-module-protocol-simple.7
     #_pick audio usr/share/man/man7/libpipewire-module-rtp-{sap,sink,source}.7
-    #_pick audio usr/share/man/man7/libpipewire-module-vban*.7
-    _pick audio usr/share/pipewire/filter-chain*
-    _pick audio usr/share/pipewire/pipewire-{aes67,avb}.conf
-    _pick audio usr/share/$_spaname/bluez5
+    _pick audio usr/share/pipewire/pipewire-aes67.conf
+
+    #_pick docs usr/share/doc
 
     _pick ffado usr/lib/$_pwname/libpipewire-module-ffado*.so
     #_pick ffado usr/share/man/man7/libpipewire-module-ffado-driver.7
 
-    # 2025-09-15: Disabling Jack on Deckard due to CI not able to package things that conflict with each other
-    #             Can reenable when this is fixed
     #_pick jack-client usr/lib/$_pwname/libpipewire-module-jack{-tunnel,dbus-detect}.so
     #_pick jack-client usr/lib/$_spaname/jack
     #_pick jack-client usr/share/man/man7/libpipewire-module-jack{-tunnel,dbus-detect}.7
@@ -330,6 +304,11 @@ package_pipewire() {
     #_pick jack usr/share/man/man5/pipewire-jack.conf.5
     _pick jack usr/share/pipewire/jack.conf
 
+    #_pick libcamera usr/lib/$_spaname/libcamera
+
+    _pick netjack2 usr/lib/$_pwname/libpipewire-module-netjack2*.so
+    #_pick netjack2 usr/share/man/man7/libpipewire-module-netjack2*.7
+
     _pick pulse usr/bin/pipewire-pulse
     _pick pulse usr/lib/$_pwname/libpipewire-module-protocol-pulse.so
     _pick pulse usr/lib/$_pwname/libpipewire-module-pulse-tunnel.so
@@ -339,19 +318,10 @@ package_pipewire() {
     #_pick pulse usr/share/man/man5/pipewire-pulse.conf.5
     #_pick pulse usr/share/man/man7/libpipewire-module-{protocol-pulse,pulse-tunnel}.7
     #_pick pulse usr/share/man/man7/pipewire-pulse*.7
-    #_pick pulse usr/share/pipewire/pipewire-pulse.conf
+    _pick pulse usr/share/pipewire/pipewire-pulse.conf*
 
-   # _pick roc usr/lib/$_pwname/libpipewire-module-roc*.so
-   # _pick roc usr/share/man/man7/libpipewire-module-roc-{sink,source}.7
-
-    _pick gst usr/lib/gstreamer-1.0
-
-    _pick zeroconf usr/lib/$_pwname/libpipewire-module-{raop,zeroconf}-*.so
-    _pick zeroconf usr/lib/$_pwname/libpipewire-module-rtp-session.so
-    _pick zeroconf usr/lib/$_pwname/libpipewire-module-snapcast-discover.so
-    #_pick zeroconf usr/share/man/man7/libpipewire-module-{raop,zeroconf}-*.7
-    #_pick zeroconf usr/share/man/man7/libpipewire-module-rtp-session.7
-    #_pick zeroconf usr/share/man/man7/libpipewire-module-snapcast-discover.7
+    #_pick roc usr/lib/$_pwname/libpipewire-module-roc*.so
+    #_pick roc usr/share/man/man7/libpipewire-module-roc-{sink,source}.7
 
     _pick v4l2 usr/bin/pw-v4l2 usr/lib/$_pwname/v4l2
     #_pick v4l2 usr/share/man/man1/pw-v4l2.1
@@ -359,24 +329,27 @@ package_pipewire() {
     _pick x11-bell usr/lib/$_pwname/libpipewire-module-x11-bell.so
     #_pick x11-bell usr/share/man/man7/libpipewire-module-x11-bell.7
 
+    _pick zeroconf usr/lib/$_pwname/libpipewire-module-rtp-session.so
+    _pick zeroconf usr/lib/$_pwname/libpipewire-module-snapcast-discover.so
+    _pick zeroconf usr/lib/$_pwname/libpipewire-module-{raop,zeroconf}-*.so
+    #_pick zeroconf usr/share/man/man7/libpipewire-module-rtp-session.7
+    #_pick zeroconf usr/share/man/man7/libpipewire-module-snapcast-discover.7
+    #_pick zeroconf usr/share/man/man7/libpipewire-module-{raop,zeroconf}-*.7
+
+    _pick system usr/lib/systemd/system
+
+    _pick lib usr/include/{$_pwname,$_spaname}
+    _pick lib usr/lib/$_pwname
+    _pick lib usr/lib/$_spaname
+    _pick lib usr/lib/lib$_pwname.so*
+    _pick lib usr/lib/pkgconfig/lib{$_pwname,$_spaname}.pc
+    #_pick lib usr/share/man/man7/libpipewire*
+
     # directories for overrides
-    mkdir -p etc/pipewire/{client-rt,client,minimal,pipewire}.conf.d
+    mkdir -p etc/pipewire/{filter-chain,minimal,pipewire,pipewire-avb}.conf.d
   )
 
-  install -Dt "$pkgdir/usr/share/licenses/$pkgname" -m644 pipewire/COPYING
-}
-
-package_libpipewire() {
-  pkgdesc+=" - client library"
-  depends=(
-    glibc
-    gcc-libs
-  )
-  provides=(lib$_pwname.so)
-
-  mv lib/* "$pkgdir"
-
-  install -Dt "$pkgdir/usr/share/licenses/$pkgname" -m644 pipewire/COPYING
+  install -Dm644 pipewire/COPYING -t "$pkgdir/usr/share/licenses/$pkgname"
 }
 
 package_alsa-card-profiles() {
@@ -386,65 +359,42 @@ package_alsa-card-profiles() {
   mv acp/* "$pkgdir"
 }
 
-#package_pipewire-docs() {
-#  pkgdesc+=" - documentation"
-#
-#  mv docs/* "$pkgdir"
-#
-#  install -Dt "$pkgdir/usr/share/licenses/$pkgname" -m644 pipewire/COPYING
-#}
-
-#package_pipewire-libcamera() {
-#  pkgdesc+=" - Libcamera support"
-#  depends=(
-#    gcc-libs
-#    glibc
-#    libcamera libcamera-base.so libcamera.so
-#    pipewire
-#  )
-#
-#  mv libcamera/* "$pkgdir"
-#
-#  install -Dt "$pkgdir/usr/share/licenses/$pkgname" -m644 pipewire/COPYING
-#}
-
-package_pipewire-audio() {
-  pkgdesc+=" - Audio support"
+package_gst-plugin-pipewire() {
+  pkgdesc="Multimedia graph framework - pipewire plugin"
   depends=(
     "libpipewire=$epoch:$pkgver-$pkgrel" lib$_pwname.so
+    "pipewire-audio=$epoch:$pkgver-$pkgrel"
     "pipewire=$epoch:$pkgver-$pkgrel"
-    alsa-card-profiles
-    alsa-lib libasound.so
-    bluez-libs libbluetooth.so
-    dbus libdbus-1.so
-    gcc-libs
-    fftw libfftw3f.so
-    glib2 libg{lib,object,io}-2.0.so
+    glib2 libg{lib,object}-2.0.so
     glibc
-    libebur128
-    libfdk-aac libfdk-aac.so
-    libfreeaptx libfreeaptx.so
-    liblc3 liblc3.so
-    libldac libldacBT_enc.so
-    libmysofa libmysofa.so
-    libsndfile libsndfile.so
-    libusb libusb-1.0.so
-    lilv liblilv-0.so
-    opus libopus.so
-    sbc libsbc.so
-    # Holo: upstream has libspandsp.so, but we don't have a new enough spandsp in base yet
-    spandsp
-    systemd-libs
-    webrtc-audio-processing libwebrtc-audio-processing-2.so
+    gst-plugins-base-libs
+    gstreamer
+    libgcc
+    pipewire-session-manager
   )
 
-  mv audio/* "$pkgdir"
+  mv gst/* "$pkgdir"
 
-  mkdir -p "$pkgdir/etc/alsa/conf.d"
-  ln -st "$pkgdir/etc/alsa/conf.d" \
-    /usr/share/alsa/alsa.conf.d/50-pipewire.conf
+  install -Dm644 pipewire/COPYING -t "$pkgdir/usr/share/licenses/$pkgname"
+}
 
-  install -Dt "$pkgdir/usr/share/licenses/$pkgname" -m644 pipewire/COPYING
+package_libpipewire() {
+  pkgdesc+=" - client library"
+  depends=(
+    dbus libdbus-1.so
+    glib2 libglib-2.0.so
+    glibc
+    libgcc
+    systemd-libs libsystemd.so libudev.so
+  )
+  provides=(lib$_pwname.so)
+
+  mv lib/* "$pkgdir"
+
+  # directories for overrides
+  mkdir -p "$pkgdir"/etc/pipewire/client{,-rt}.conf.d
+
+  install -Dm644 pipewire/COPYING -t "$pkgdir/usr/share/licenses/$pkgname"
 }
 
 package_pipewire-alsa() {
@@ -462,8 +412,62 @@ package_pipewire-alsa() {
   install -Dm644 /dev/null \
     "$pkgdir/usr/share/pipewire/media-session.d/with-alsa"
 
-  install -Dt "$pkgdir/usr/share/licenses/$pkgname" -m644 pipewire/COPYING
+  install -Dm644 pipewire/COPYING -t "$pkgdir/usr/share/licenses/$pkgname"
 }
+
+package_pipewire-audio() {
+  pkgdesc+=" - Audio support"
+  depends=(
+    "libpipewire=$epoch:$pkgver-$pkgrel" lib$_pwname.so
+    "pipewire=$epoch:$pkgver-$pkgrel"
+    alsa-card-profiles
+    alsa-lib libasound.so
+    bluez-libs libbluetooth.so
+    dbus libdbus-1.so
+    fftw libfftw3f.so
+    glib2 libg{lib,object,io}-2.0.so
+    glibc
+    libebur128
+    libfdk-aac libfdk-aac.so
+    libfreeaptx libfreeaptx.so
+    libgcc
+    liblc3 liblc3.so
+    libldac libldacBT_enc.so
+    libmysofa libmysofa.so
+    libsndfile libsndfile.so
+    libstdc++
+    libusb libusb-1.0.so
+    lilv liblilv-0.so
+    opus libopus.so
+    sbc libsbc.so
+    spandsp libspandsp.so
+    systemd-libs
+    webrtc-audio-processing libwebrtc-audio-processing-2.so
+  )
+  provides=(
+    ladspa-host
+    lv2-host
+  )
+
+  mv audio/* "$pkgdir"
+
+  # directory for overrides
+  mkdir -p "$pkgdir/etc/pipewire/pipewire-aes67.conf.d"
+
+  mkdir -p "$pkgdir/etc/alsa/conf.d"
+  ln -st "$pkgdir/etc/alsa/conf.d" \
+    /usr/share/alsa/alsa.conf.d/50-pipewire.conf
+
+  install -Dm644 pipewire/COPYING -t "$pkgdir/usr/share/licenses/$pkgname"
+}
+
+#package_pipewire-docs() {
+#  pkgdesc+=" - documentation"
+#
+#  mv docs/* "$pkgdir"
+#
+#  install -Dm644 pipewire/COPYING -t "$pkgdir/usr/share/licenses/$pkgname"
+#}
 
 package_pipewire-ffado() {
   pkgdesc+=" - FireWire support"
@@ -477,26 +481,8 @@ package_pipewire-ffado() {
 
   mv ffado/* "$pkgdir"
 
-  install -Dt "$pkgdir/usr/share/licenses/$pkgname" -m644 pipewire/COPYING
+  install -Dm644 pipewire/COPYING -t "$pkgdir/usr/share/licenses/$pkgname"
 }
-
-#package_pipewire-jack-client() {
-#  pkgdesc+=" - PipeWire as JACK client"
-#  depends=(
-#    "libpipewire=$epoch:$pkgver-$pkgrel" lib$_pwname.so
-#    "pipewire-audio=$epoch:$pkgver-$pkgrel"
-#    "pipewire=$epoch:$pkgver-$pkgrel"
-#    dbus libdbus-1.so
-#    gcc-libs
-#    glibc
-#    jack libjack.so
-#  )
-#  conflicts=(pipewire-jack)
-#
-#  mv jack-client/* "$pkgdir"
-#
-#  install -Dt "$pkgdir/usr/share/licenses/$pkgname" -m644 pipewire/COPYING
-#}
 
 package_pipewire-jack() {
   pkgdesc+=" - JACK replacement"
@@ -530,13 +516,61 @@ package_pipewire-jack() {
 
   mv jack/* "$pkgdir"
 
+  # directory for overrides
+  mkdir -p "$pkgdir/etc/pipewire/jack.conf.d"
+
   install -Dm644 /dev/null \
     "$pkgdir/usr/share/pipewire/media-session.d/with-jack"
 
-  # directories for overrides
-  mkdir -p "$pkgdir/etc/pipewire/jack.conf.d"
+  install -Dm644 pipewire/COPYING -t "$pkgdir/usr/share/licenses/$pkgname"
+}
 
-  install -Dt "$pkgdir/usr/share/licenses/$pkgname" -m644 pipewire/COPYING
+#package_pipewire-jack-client() {
+#  pkgdesc+=" - PipeWire as JACK client"
+#  depends=(
+#    "libpipewire=$epoch:$pkgver-$pkgrel" lib$_pwname.so
+#    "pipewire-audio=$epoch:$pkgver-$pkgrel"
+#    "pipewire=$epoch:$pkgver-$pkgrel"
+#    dbus libdbus-1.so
+#    glibc
+#    jack libjack.so
+#    libgcc
+#  )
+#  conflicts=(pipewire-jack)
+#
+#  mv jack-client/* "$pkgdir"
+#
+#  install -Dm644 pipewire/COPYING -t "$pkgdir/usr/share/licenses/$pkgname"
+#}
+
+#package_pipewire-libcamera() {
+#  pkgdesc+=" - Libcamera support"
+#  depends=(
+#    "pipewire=$epoch:$pkgver-$pkgrel"
+#    glibc
+#    libcamera libcamera-base.so libcamera.so
+#    libgcc
+#    libstdc++
+#  )
+#
+#  mv libcamera/* "$pkgdir"
+#
+#  install -Dm644 pipewire/COPYING -t "$pkgdir/usr/share/licenses/$pkgname"
+#}
+
+package_pipewire-netjack2() {
+  pkgdesc+=" - netJACK2 support"
+  depends=(
+    "libpipewire=$epoch:$pkgver-$pkgrel" lib$_pwname.so
+    "pipewire-audio=$epoch:$pkgver-$pkgrel"
+    "pipewire=$epoch:$pkgver-$pkgrel"
+    glibc
+    opus libopus.so
+  )
+
+  mv netjack2/* "$pkgdir"
+
+  install -Dm644 pipewire/COPYING -t "$pkgdir/usr/share/licenses/$pkgname"
 }
 
 #package_pipewire-onnx() {
@@ -550,7 +584,7 @@ package_pipewire-jack() {
 #
 #  mv onnx/* "$pkgdir"
 #
-#  install -Dt "$pkgdir/usr/share/licenses/$pkgname" -m644 pipewire/COPYING
+#  install -Dm644 pipewire/COPYING -t "$pkgdir/usr/share/licenses/$pkgname"
 #}
 
 package_pipewire-pulse() {
@@ -562,12 +596,11 @@ package_pipewire-pulse() {
     avahi libavahi-{client,common}.so
     dbus libdbus-1.so
     dconf
-    gcc-libs
     glib2 libg{lib,object,io}-2.0.so
     glibc
+    libgcc
     libpulse libpulse.so
     pipewire-session-manager
-    systemd-libs libsystemd.so
   )
   provides=(pulse-native-provider)
   conflicts=(pulseaudio)
@@ -581,60 +614,38 @@ package_pipewire-pulse() {
   install -Dm644 /dev/null \
     "$pkgdir/usr/share/pipewire/media-session.d/with-pulseaudio"
 
-  install -Dt "$pkgdir/usr/share/licenses/$pkgname" -m644 pipewire/COPYING
+  install -Dm644 pipewire/COPYING -t "$pkgdir/usr/share/licenses/$pkgname"
 }
 
-package_pipewire-roc() {
-  pkgdesc+=" - ROC streaming support"
+#package_pipewire-roc() {
+#  pkgdesc+=" - ROC streaming support"
+#  depends=(
+#    "libpipewire=$epoch:$pkgver-$pkgrel" lib$_pwname.so
+#    "pipewire-audio=$epoch:$pkgver-$pkgrel"
+#    "pipewire=$epoch:$pkgver-$pkgrel"
+#    glibc
+#    libgcc
+#    roc-toolkit libroc.so
+#  )
+#
+#  mv roc/* "$pkgdir"
+#
+#  install -Dm644 pipewire/COPYING -t "$pkgdir/usr/share/licenses/$pkgname"
+#}
+
+package_pipewire-system-services() {
+  pkgdesc+=" - System services"
   depends=(
-    "libpipewire=$epoch:$pkgver-$pkgrel" lib$_pwname.so
-    "pipewire-audio=$epoch:$pkgver-$pkgrel"
+    "pipewire-pulse=$epoch:$pkgver-$pkgrel"
     "pipewire=$epoch:$pkgver-$pkgrel"
-    gcc-libs
-    glibc
-    roc-toolkit libroc.so
   )
 
-  mv roc/* "$pkgdir"
+  mv system/* "$pkgdir"
 
-  install -Dt "$pkgdir/usr/share/licenses/$pkgname" -m644 pipewire/COPYING
-}
+  install -Dm644 pipewire-sysusers.conf \
+    "$pkgdir/usr/lib/sysusers.d/pipewire.conf"
 
-package_gst-plugin-pipewire() {
-  pkgdesc="Multimedia graph framework - pipewire plugin"
-  depends=(
-    "libpipewire=$epoch:$pkgver-$pkgrel" lib$_pwname.so
-    "pipewire-audio=$epoch:$pkgver-$pkgrel"
-    "pipewire=$epoch:$pkgver-$pkgrel"
-    gcc-libs
-    glib2 libg{lib,object}-2.0.so
-    glibc
-    gst-plugins-base-libs
-    gstreamer
-    pipewire-session-manager
-  )
-
-  mv gst/* "$pkgdir"
-
-  install -Dt "$pkgdir/usr/share/licenses/$pkgname" -m644 pipewire/COPYING
-}
-
-package_pipewire-zeroconf() {
-  pkgdesc+=" - Zeroconf support"
-  depends=(
-    "libpipewire=$epoch:$pkgver-$pkgrel" lib$_pwname.so
-    "pipewire-audio=$epoch:$pkgver-$pkgrel"
-    "pipewire=$epoch:$pkgver-$pkgrel"
-    avahi libavahi-{client,common}.so
-    gcc-libs
-    glibc
-    openssl libcrypto.so
-    opus libopus.so
-  )
-
-  mv zeroconf/* "$pkgdir"
-
-  install -Dt "$pkgdir/usr/share/licenses/$pkgname" -m644 pipewire/COPYING
+  install -Dm644 pipewire/COPYING -t "$pkgdir/usr/share/licenses/$pkgname"
 }
 
 package_pipewire-v4l2() {
@@ -649,7 +660,7 @@ package_pipewire-v4l2() {
 
   mv v4l2/* "$pkgdir"
 
-  install -Dt "$pkgdir/usr/share/licenses/$pkgname" -m644 pipewire/COPYING
+  install -Dm644 pipewire/COPYING -t "$pkgdir/usr/share/licenses/$pkgname"
 }
 
 package_pipewire-x11-bell() {
@@ -666,7 +677,25 @@ package_pipewire-x11-bell() {
 
   mv x11-bell/* "$pkgdir"
 
-  install -Dt "$pkgdir/usr/share/licenses/$pkgname" -m644 pipewire/COPYING
+  install -Dm644 pipewire/COPYING -t "$pkgdir/usr/share/licenses/$pkgname"
+}
+
+package_pipewire-zeroconf() {
+  pkgdesc+=" - Zeroconf support"
+  depends=(
+    "libpipewire=$epoch:$pkgver-$pkgrel" lib$_pwname.so
+    "pipewire-audio=$epoch:$pkgver-$pkgrel"
+    "pipewire=$epoch:$pkgver-$pkgrel"
+    avahi libavahi-{client,common}.so
+    glibc
+    libgcc
+    openssl libcrypto.so
+    opus libopus.so
+  )
+
+  mv zeroconf/* "$pkgdir"
+
+  install -Dm644 pipewire/COPYING -t "$pkgdir/usr/share/licenses/$pkgname"
 }
 
 package_pipewire-session-manager() {
