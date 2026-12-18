@@ -2,23 +2,28 @@
 
 pkgname=atomupd-daemon
 pkgver=0.20261110.0
-pkgrel=2
+pkgrel=3
 pkgdesc='Atomic updates daemon'
-arch=('x86_64')
+arch=('x86_64' 'aarch64')
 url='https://github.com/evlav/atomupd-daemon'
 license=('MIT')
 makedepends=('git' 'glib2-devel' 'meson' 'python-dbusmock'
   'python>=3.14'
   'python<3.15'
 )
-depends=('dbus' 'glib2' 'json-glib' 'steamos-atomupd-client' 'polkit' 'systemd')
+depends=('dbus' 'glib2-devel' 'json-glib' 'steamos-atomupd-client' 'polkit' 'systemd')
 provides=("${pkgname}")
 conflicts=("${pkgname}")
 source=("${pkgname}::git+https://github.com/evlav/atomupd-daemon#tag=v${pkgver}")
 sha256sums=('680aa0a702a929625e6998d6c126002bdaf12302de631a320fada85fb822dc5d')
 
 build() {
-  arch-meson "${pkgname}" build
+  MESON_ARGS=()
+  if [[ "${CARCH}" == "aarch64" ]]; then
+    MESON_ARGS+=( -D authorized_user=steamos )
+  fi
+
+  arch-meson "${pkgname}" build "${MESON_ARGS[@]}"
   meson compile -C build
 }
 
