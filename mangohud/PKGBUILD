@@ -4,7 +4,7 @@
 pkgname=('mangohud')
 _commit=136eea3d9aa85497bedfb9e8cfb230d643993a77
 pkgver=0.8.5.rc1.r48.g136eea3d
-pkgrel=2
+pkgrel=3
 epoch=1
 pkgdesc="Vulkan and OpenGL overlay to display performance information"
 url="https://github.com/flightlessmango/MangoHud"
