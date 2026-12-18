@@ -29,14 +29,14 @@ flatpak application, to adapt the fuse mount point.
 
 (cherry picked from commit 69ba5e1e90a43d579c788c9a143fbc683952cacf)
 
-Backported to 1.20.3 from
+Backported to 1.22.1 from
 https://github.com/flatpak/xdg-desktop-portal/pull/2021:
 - Fold in xdp_desktop_app_info_get_doc_mountpoint() from commit
   fe0aaeba6178c2a44265623fd197432daa864401.
 - Cast to GDesktopAppInfo at the call sites instead of taking the
   return type change from commit
   b3afca6d15389c9518d557f9b5c762a736cd9412.
-- Leave out the test changes, 1.20.3 has no Flatpak app info in its
+- Leave out the test changes, 1.22.1 has no Flatpak app info in its
   test suite.
 ---
  src/account.c       |  6 +++++-
@@ -50,10 +50,10 @@ https://github.com/flatpak/xdg-desktop-portal/pull/2021:
  8 files changed, 41 insertions(+), 5 deletions(-)
 
 diff --git a/src/account.c b/src/account.c
-index aa646638..46ec5f87 100644
+index f8ce0bdd..227a8a5b 100644
 --- a/src/account.c
 +++ b/src/account.c
-@@ -100,7 +100,11 @@ send_response_in_thread_func (GTask        *task,
+@@ -103,7 +103,11 @@ send_response_in_thread_func (GTask        *task,
        if (xdp_app_info_is_host (request->app_info))
          ruri = g_strdup (image);
        else
@@ -65,12 +65,12 @@ index aa646638..46ec5f87 100644
 +                                      &error);
  
        if (ruri == NULL)
-         g_warning ("Failed to register %s: %s", image, error->message);
+         {
 diff --git a/src/file-chooser.c b/src/file-chooser.c
-index 7beebf46..c80eabe3 100644
+index 81af98cf..fd463166 100644
 --- a/src/file-chooser.c
 +++ b/src/file-chooser.c
-@@ -129,7 +129,11 @@ send_response_in_thread_func (GTask        *task,
+@@ -132,7 +132,11 @@ send_response_in_thread_func (GTask        *task,
            if (xdp_app_info_is_host (request->app_info))
              ruri = g_strdup (uris[i]);
            else
@@ -84,10 +84,10 @@ index 7beebf46..c80eabe3 100644
            if (ruri == NULL)
              {
 diff --git a/src/open-uri.c b/src/open-uri.c
-index b5447c2e..ca723cec 100644
+index b54ba880..f671b680 100644
 --- a/src/open-uri.c
 +++ b/src/open-uri.c
-@@ -265,7 +265,7 @@ launch_application_with_uri (const char *choice_id,
+@@ -266,7 +266,7 @@ launch_application_with_uri (const char *choice_id,
        if (writable)
          flags |= XDP_DOCUMENT_FLAG_WRITABLE;
  
@@ -97,10 +97,10 @@ index b5447c2e..ca723cec 100644
          {
            g_warning ("Error registering %s for %s: %s", uri, choice_id, local_error->message);
 diff --git a/src/screenshot.c b/src/screenshot.c
-index 40d092e2..9fea35fb 100644
+index 0165f6c5..146eafad 100644
 --- a/src/screenshot.c
 +++ b/src/screenshot.c
-@@ -125,7 +125,11 @@ send_response_in_thread_func (GTask *task,
+@@ -134,7 +134,11 @@ send_response_in_thread_func (GTask *task,
        if (xdp_app_info_is_host (request->app_info))
          ruri = g_strdup (uri);
        else
@@ -114,10 +114,10 @@ index 40d092e2..9fea35fb 100644
        if (ruri == NULL)
          g_warning ("Failed to register %s: %s", uri, error->message);
 diff --git a/src/xdp-documents.c b/src/xdp-documents.c
-index 4913af6e..0921b130 100644
+index ba509a1b..6d9200a5 100644
 --- a/src/xdp-documents.c
 +++ b/src/xdp-documents.c
-@@ -70,6 +70,7 @@ xdp_init_document_proxy (GDBusConnection  *connection,
+@@ -73,6 +73,7 @@ xdp_init_document_proxy (GDBusConnection  *connection,
  char *
  xdp_register_document (const char        *uri,
                         const char        *app_id,
@@ -125,7 +125,7 @@ index 4913af6e..0921b130 100644
                         XdpDocumentFlags   flags,
                         GError           **error)
  {
-@@ -88,6 +89,7 @@ xdp_register_document (const char        *uri,
+@@ -91,6 +92,7 @@ xdp_register_document (const char        *uri,
    int version;
    gboolean handled_permissions = FALSE;
    DocumentAddFullFlags full_flags;
@@ -133,19 +133,19 @@ index 4913af6e..0921b130 100644
  
    g_return_val_if_fail (app_id != NULL && *app_id != '\0', NULL);
  
-@@ -213,7 +215,9 @@ xdp_register_document (const char        *uri,
-       return g_filename_to_uri (doc_path, NULL, NULL);
+@@ -220,7 +222,9 @@ xdp_register_document (const char        *uri,
+       return g_filename_to_uri (doc_path, NULL, error);
      }
  
 -  doc_path = g_build_filename (documents_mountpoint, doc_id, basename, NULL);
 +  fuse_path = xdp_desktop_app_info_get_doc_mountpoint (app_info);
 +  doc_path = g_build_filename (fuse_path, doc_id, basename, NULL);
 +
-   return g_filename_to_uri (doc_path, NULL, NULL);
+   return g_filename_to_uri (doc_path, NULL, error);
  }
  
 diff --git a/src/xdp-documents.h b/src/xdp-documents.h
-index dda92406..163ab0ed 100644
+index 6cab0be8..237afcc7 100644
 --- a/src/xdp-documents.h
 +++ b/src/xdp-documents.h
 @@ -22,6 +22,7 @@
@@ -155,8 +155,8 @@ index dda92406..163ab0ed 100644
 +#include <gio/gdesktopappinfo.h>
  #include <gio/gio.h>
  
- typedef enum {
-@@ -37,6 +38,7 @@ gboolean xdp_init_document_proxy (GDBusConnection  *connection,
+ #include "xdp-types.h"
+@@ -39,6 +40,7 @@ gboolean xdp_init_document_proxy (GDBusConnection  *connection,
  
  char *xdp_register_document (const char        *uri,
                               const char        *app_id,
@@ -165,10 +165,10 @@ index dda92406..163ab0ed 100644
                               GError           **error);
  
 diff --git a/src/xdp-utils.c b/src/xdp-utils.c
-index a9f09466..ae1b010c 100644
+index 706c5f00..f22d787c 100644
 --- a/src/xdp-utils.c
 +++ b/src/xdp-utils.c
-@@ -353,6 +353,20 @@ xdp_get_app_id_from_desktop_id (const char *desktop_id)
+@@ -474,6 +474,20 @@ xdp_get_app_id_from_desktop_id (const char *desktop_id)
      return g_strdup (desktop_id);
  }
  
@@ -190,18 +190,18 @@ index a9f09466..ae1b010c 100644
  xdp_maybe_quote (const char *arg,
                   gboolean    quote_escape)
 diff --git a/src/xdp-utils.h b/src/xdp-utils.h
-index ff74c89d..6e87f4fa 100644
+index f4c444ca..a8b24d2a 100644
 --- a/src/xdp-utils.h
 +++ b/src/xdp-utils.h
-@@ -28,6 +28,7 @@
- #include <sys/stat.h>
+@@ -30,6 +30,7 @@
+ #include <sys/types.h>
  #include <unistd.h>
  
 +#include <gio/gdesktopappinfo.h>
  #include <gio/gio.h>
- #include <errno.h>
+ #include <glib/gstdio.h>
  
-@@ -45,6 +46,9 @@ gboolean xdp_is_valid_app_id (const char *string);
+@@ -41,6 +42,9 @@ gboolean xdp_is_valid_token (const char *string);
  
  char *xdp_get_app_id_from_desktop_id (const char *desktop_id);
  
@@ -212,5 +212,5 @@ index ff74c89d..6e87f4fa 100644
  {
    XDP_ICON_TYPE_DESKTOP,
 -- 
-2.56.1
+2.51.0
 
