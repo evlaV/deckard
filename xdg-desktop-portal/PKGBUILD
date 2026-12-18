@@ -4,7 +4,7 @@
 
 pkgname=xdg-desktop-portal
 pkgver=1.22.1
-pkgrel=2.2 # Deckard: fix file paths handed to Flatpak apps in the nested desktop session
+pkgrel=2.3 # Deckard: fix file paths handed to Flatpak apps in the nested desktop session
 pkgdesc="Desktop integration portals for sandboxed apps"
 url="https://flatpak.github.io/xdg-desktop-portal/"
 arch=(x86_64 aarch64)
