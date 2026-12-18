@@ -2,7 +2,7 @@
 
 pkgname=jupiter-steamos-log-submitter
 pkgver=1
-pkgrel=3
+pkgrel=4
 pkgdesc="SteamOS Log Submitter - Jupiter support"
 url="https://github.com/evlav/steamos-log-submitter"
 arch=('x86_64' 'aarch64')
