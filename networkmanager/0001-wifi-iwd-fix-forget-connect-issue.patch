@@ -1,7 +1,7 @@
-From 439e32d27f95ab7b755b8063605dd8f8185161ec Mon Sep 17 00:00:00 2001
+From 871367a6c03d35deb57ebfb699df2eb67c61b465 Mon Sep 17 00:00:00 2001
 From: Vignesh Raman <vignesh.raman@collabora.com>
 Date: Tue, 8 Sep 2026 11:03:29 +0530
-Subject: [PATCH] wifi/iwd: fix forget-connect issue
+Subject: [PATCH 1/2] wifi/iwd: fix forget-connect issue
 
 When a network is deleted, NM deactivates the device and sends
 disconnect to iwd. That disables iwd's autoconnect, so NM takes
@@ -25,10 +25,10 @@ autoconnect back to IWD only if it is connected.
  1 file changed, 25 insertions(+), 7 deletions(-)
 
 diff --git a/src/core/devices/wifi/nm-device-iwd.c b/src/core/devices/wifi/nm-device-iwd.c
-index d97032920a..5b4a723abc 100644
+index 2a11e864aa..a01e5896df 100644
 --- a/src/core/devices/wifi/nm-device-iwd.c
 +++ b/src/core/devices/wifi/nm-device-iwd.c
-@@ -58,6 +58,7 @@ typedef struct {
+@@ -59,6 +59,7 @@ typedef struct {
      CList                         aps_lst_head;
      NMWifiAP                     *current_ap;
      GCancellable                 *cancellable;
@@ -36,7 +36,7 @@ index d97032920a..5b4a723abc 100644
      _NMDeviceWifiCapabilities     capabilities;
      NMActRequestGetSecretsCallId *wifi_secrets_id;
      guint                         periodic_scan_id;
-@@ -568,6 +569,7 @@ cleanup_association_attempt(NMDeviceIwd *self, gboolean disconnect)
+@@ -571,6 +572,7 @@ cleanup_association_attempt(NMDeviceIwd *self, gboolean disconnect)
  
      cleanup_assumed_connect(self);
      wifi_secrets_cancel(self);
@@ -44,7 +44,7 @@ index d97032920a..5b4a723abc 100644
  
      set_current_ap(self, NULL, TRUE);
      nm_clear_g_source(&priv->periodic_update_id);
-@@ -653,6 +655,10 @@ deactivate(NMDevice *device)
+@@ -656,6 +658,10 @@ deactivate(NMDevice *device)
      if (priv->iwd_autoconnect && nm_device_get_state(device) < NM_DEVICE_STATE_DISCONNECTED)
          return;
  
@@ -55,7 +55,7 @@ index d97032920a..5b4a723abc 100644
      if (priv->dbus_station_proxy)
          send_disconnect(self);
      else
-@@ -716,6 +722,12 @@ deactivate_async(NMDevice                  *device,
+@@ -719,6 +725,12 @@ deactivate_async(NMDevice                  *device,
          return;
      }
  
@@ -68,7 +68,7 @@ index d97032920a..5b4a723abc 100644
      if (priv->dbus_station_proxy) {
          g_dbus_proxy_call(priv->dbus_station_proxy,
                            "Disconnect",
-@@ -2441,13 +2453,16 @@ act_stage2_config(NMDevice *device, NMDeviceStateReason *out_failure_reason)
+@@ -2458,13 +2470,16 @@ act_stage2_config(NMDevice *device, NMDeviceStateReason *out_failure_reason)
                  goto out_fail;
              }
  
@@ -86,7 +86,7 @@ index d97032920a..5b4a723abc 100644
                                network_connect_cb,
                                self);
              return NM_ACT_STAGE_RETURN_POSTPONE;
-@@ -2465,8 +2480,8 @@ act_stage2_config(NMDevice *device, NMDeviceStateReason *out_failure_reason)
+@@ -2482,8 +2497,8 @@ act_stage2_config(NMDevice *device, NMDeviceStateReason *out_failure_reason)
              goto out_fail;
          }
  
@@ -97,7 +97,7 @@ index d97032920a..5b4a723abc 100644
  
          s_wireless_sec = nm_connection_get_setting_wireless_security(connection);
          if (s_wireless_sec
-@@ -2485,7 +2500,7 @@ act_stage2_config(NMDevice *device, NMDeviceStateReason *out_failure_reason)
+@@ -2502,7 +2517,7 @@ act_stage2_config(NMDevice *device, NMDeviceStateReason *out_failure_reason)
                            NULL,
                            G_DBUS_CALL_FLAGS_NONE,
                            G_MAXINT,
@@ -106,7 +106,7 @@ index d97032920a..5b4a723abc 100644
                            network_connect_cb,
                            self);
  
-@@ -2837,9 +2852,11 @@ state_changed(NMDeviceIwd *self, const char *new_state)
+@@ -2854,9 +2869,11 @@ state_changed(NMDeviceIwd *self, const char *new_state)
          /* If we reach this point, it means autoconnect was re-armed by
           * Network.Connect(), no need to use NM autoconnect anymore
           */
@@ -121,14 +121,14 @@ index d97032920a..5b4a723abc 100644
  
          if (!ap) {
              _LOGW(LOGD_DEVICE | LOGD_WIFI,
-@@ -3926,6 +3943,7 @@ dispose(GObject *object)
+@@ -3954,6 +3971,7 @@ dispose(GObject *object)
      NMDeviceIwdPrivate *priv = NM_DEVICE_IWD_GET_PRIVATE(self);
  
      nm_clear_g_cancellable(&priv->cancellable);
 +    nm_clear_g_cancellable(&priv->act_cancellable);
  
      g_signal_handlers_disconnect_by_func(self, autoconnect_changed, self);
-     nm_device_iwd_set_dbus_object(self, NULL);
+     g_signal_handlers_disconnect_by_func(nm_config_get(), powersave_pref_changed, self);
 -- 
 2.47.3
 

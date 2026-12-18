@@ -1,7 +1,7 @@
-From 1fe6be4bf2553ae3763494ec6121a94910cf26ae Mon Sep 17 00:00:00 2001
+From 71fea5b3fe27a68789adac58250d29d9ce234749 Mon Sep 17 00:00:00 2001
 From: Vignesh Raman <vignesh.raman@collabora.com>
 Date: Tue, 7 Jul 2026 16:04:45 +0530
-Subject: [PATCH] wifi/iwd: retry hidden network activation
+Subject: [PATCH 2/2] wifi/iwd: retry hidden network activation
 
 Connecting to a hidden network that IWD already has as a known network
 could fail on the very first activation attempt.
@@ -23,10 +23,10 @@ which would fail as "already active" and make NM disconnect IWD.
  1 file changed, 110 insertions(+), 4 deletions(-)
 
 diff --git a/src/core/devices/wifi/nm-device-iwd.c b/src/core/devices/wifi/nm-device-iwd.c
-index 5b4a723abc..3a55c6b5f9 100644
+index a01e5896df..acfbdb489f 100644
 --- a/src/core/devices/wifi/nm-device-iwd.c
 +++ b/src/core/devices/wifi/nm-device-iwd.c
-@@ -38,6 +38,10 @@
+@@ -39,6 +39,10 @@
  #define _NMLOG_DEVICE_TYPE NMDeviceIwd
  #include "devices/nm-device-logging.h"
  
@@ -37,7 +37,7 @@ index 5b4a723abc..3a55c6b5f9 100644
  /*****************************************************************************/
  
  NM_GOBJECT_PROPERTIES_DEFINE(NMDeviceIwd,
-@@ -63,6 +67,7 @@ typedef struct {
+@@ -64,6 +68,7 @@ typedef struct {
      NMActRequestGetSecretsCallId *wifi_secrets_id;
      guint                         periodic_scan_id;
      guint                         periodic_update_id;
@@ -45,7 +45,7 @@ index 5b4a723abc..3a55c6b5f9 100644
      bool                          enabled : 1;
      bool                          can_scan : 1;
      bool                          nm_autoconnect : 1;
-@@ -440,6 +445,10 @@ get_ordered_networks_cb(GObject *source, GAsyncResult *res, gpointer user_data)
+@@ -443,6 +448,10 @@ get_ordered_networks_cb(GObject *source, GAsyncResult *res, gpointer user_data)
  
          nm_device_recheck_available_connections(NM_DEVICE(self));
      }
@@ -56,7 +56,7 @@ index 5b4a723abc..3a55c6b5f9 100644
  }
  
  static void
-@@ -562,6 +571,33 @@ cleanup_assumed_connect(NMDeviceIwd *self)
+@@ -565,6 +574,33 @@ cleanup_assumed_connect(NMDeviceIwd *self)
      g_clear_object(&priv->assumed_ac);
  }
  
@@ -90,7 +90,7 @@ index 5b4a723abc..3a55c6b5f9 100644
  static void
  cleanup_association_attempt(NMDeviceIwd *self, gboolean disconnect)
  {
-@@ -570,6 +606,7 @@ cleanup_association_attempt(NMDeviceIwd *self, gboolean disconnect)
+@@ -573,6 +609,7 @@ cleanup_association_attempt(NMDeviceIwd *self, gboolean disconnect)
      cleanup_assumed_connect(self);
      wifi_secrets_cancel(self);
      nm_clear_g_cancellable(&priv->act_cancellable);
@@ -98,7 +98,7 @@ index 5b4a723abc..3a55c6b5f9 100644
  
      set_current_ap(self, NULL, TRUE);
      nm_clear_g_source(&priv->periodic_update_id);
-@@ -633,6 +670,8 @@ deactivate(NMDevice *device)
+@@ -636,6 +673,8 @@ deactivate(NMDevice *device)
      NMDeviceIwd        *self = NM_DEVICE_IWD(device);
      NMDeviceIwdPrivate *priv = NM_DEVICE_IWD_GET_PRIVATE(self);
  
@@ -107,7 +107,7 @@ index 5b4a723abc..3a55c6b5f9 100644
      if (!priv->dbus_obj)
          return;
  
-@@ -2083,6 +2122,37 @@ assumed_connection_state_changed_before_managed(NMActiveConnection *active,
+@@ -2086,6 +2125,37 @@ assumed_connection_state_changed_before_managed(NMActiveConnection *active,
      cleanup_association_attempt(self, disconnect);
  }
  
@@ -145,7 +145,7 @@ index 5b4a723abc..3a55c6b5f9 100644
  static void
  assume_connection(NMDeviceIwd *self, NMWifiAP *ap)
  {
-@@ -2267,12 +2337,14 @@ act_stage1_prepare(NMDevice *device, NMDeviceStateReason *out_failure_reason)
+@@ -2270,12 +2340,14 @@ act_stage1_prepare(NMDevice *device, NMDeviceStateReason *out_failure_reason)
      ap_path = nm_active_connection_get_specific_object(NM_ACTIVE_CONNECTION(req));
      ap      = ap_path ? nm_wifi_ap_lookup_for_device(NM_DEVICE(self), ap_path) : NULL;
      if (ap) {
@@ -160,7 +160,7 @@ index 5b4a723abc..3a55c6b5f9 100644
          nm_active_connection_set_specific_object(NM_ACTIVE_CONNECTION(req),
                                                   nm_dbus_object_get_path(NM_DBUS_OBJECT(ap)));
          set_current_ap(self, ap, TRUE);
-@@ -2280,14 +2352,44 @@ act_stage1_prepare(NMDevice *device, NMDeviceStateReason *out_failure_reason)
+@@ -2283,14 +2355,44 @@ act_stage1_prepare(NMDevice *device, NMDeviceStateReason *out_failure_reason)
      }
  
      /* In infrastructure mode the specific object should be set by now except
@@ -209,7 +209,7 @@ index 5b4a723abc..3a55c6b5f9 100644
      /* If the user is trying to connect to an AP that NM doesn't yet know about
       * (hidden network or something) or starting a Hotspot, create a fake AP
       * from the security settings in the connection.  This "fake" AP gets used
-@@ -2924,6 +3026,9 @@ state_changed(NMDeviceIwd *self, const char *new_state)
+@@ -2941,6 +3043,9 @@ state_changed(NMDeviceIwd *self, const char *new_state)
           * the secrets -- we record this fact and remain in NEED_AUTH.
           */
          if (!nm_connection) {
@@ -219,14 +219,14 @@ index 5b4a723abc..3a55c6b5f9 100644
              _LOGD(LOGD_DEVICE | LOGD_WIFI, "This is a new connection, 'assuming' it");
              assume_connection(self, ap);
              return;
-@@ -3944,6 +4049,7 @@ dispose(GObject *object)
+@@ -3972,6 +4077,7 @@ dispose(GObject *object)
  
      nm_clear_g_cancellable(&priv->cancellable);
      nm_clear_g_cancellable(&priv->act_cancellable);
 +    hidden_network_scan_cleanup(self);
  
      g_signal_handlers_disconnect_by_func(self, autoconnect_changed, self);
-     nm_device_iwd_set_dbus_object(self, NULL);
+     g_signal_handlers_disconnect_by_func(nm_config_get(), powersave_pref_changed, self);
 -- 
 2.47.3
 
