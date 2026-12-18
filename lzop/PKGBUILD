@@ -3,7 +3,7 @@
 
 pkgname=lzop
 pkgver=1.04
-pkgrel=8
+pkgrel=9
 pkgdesc='File compressor using lzo lib'
 url='https://www.lzop.org/'
 arch=('aarch64')

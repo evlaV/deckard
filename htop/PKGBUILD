@@ -6,7 +6,7 @@
 
 pkgname=htop
 pkgver=3.5.3
-pkgrel=1.2
+pkgrel=1.3
 pkgdesc='Interactive process viewer'
 arch=('x86_64' 'aarch64')
 url='https://htop.dev/'

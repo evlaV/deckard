@@ -1,0 +1,41 @@
+# Contributor: damir <damir@archlinux.org>
+# Contributor: Daniel J Griffiths <ghost1227@archlinux.us>
+# Maintainer: Gaetan Bisson <bisson@archlinux.org>
+
+# Deckard: Arch packaging, which mash-20260930 no longer ships. ibus-anthy
+#          depends on it. OSDN, its upstream home, is gone, so take the
+#          original tarball from Arch's source archive for 9100h-7.
+
+pkgname=anthy
+pkgver=9100h
+_filecode=37536
+pkgrel=7.1
+pkgdesc='Hiragana text to Kana Kanji mixed text Japanese input method'
+arch=('x86_64' 'aarch64')
+url='https://es.osdn.net/projects/anthy/'
+license=('LGPL' 'GPL')
+source=("https://sources.archlinux.org/sources/packages/${pkgname}-${pkgver}-7.src.tar.gz")
+sha512sums=('d45ef1398f78a7cff0908dd771db1891d2eb9e0756ac11e873a6d540221d9a44fa877a26252c4ae63080d31e61d5780eb6d23a9b010d683f19566a2b8b5714ed')
+_tarball_sha512sums=('315ebd9e1af208f3ecaeaa13620213b35f004e47edb54e60c3e02c2997444cd2326cc58b725dd2d0bd6a723130884d946ea193ea3d92418082256b59ecc8d88b')
+
+prepare() {
+	# Deckard: unpack the original tarball from the Arch source archive
+	echo "${_tarball_sha512sums[0]}  ${pkgname}/${pkgname}-${pkgver}.tar.gz" | sha512sum -c -
+	bsdtar -xf "${pkgname}/${pkgname}-${pkgver}.tar.gz"
+
+	cd "${srcdir}/${pkgname}-${pkgver}"
+	# old autotools files so autoreconf is failing...
+	cp -vf /usr/share/autoconf/build-aux/config.guess .
+	cp -vf /usr/share/autoconf/build-aux/config.sub .
+}
+
+build() {
+	cd "${srcdir}/${pkgname}-${pkgver}"
+	./configure --prefix=/usr --sysconfdir=/etc
+	make
+}
+
+package() {
+	cd "${srcdir}/${pkgname}-${pkgver}"
+	make EMACS=emacs DESTDIR="${pkgdir}" install
+}

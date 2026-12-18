@@ -2,7 +2,7 @@
 
 pkgname=foxnet
 pkgver=1.5
-pkgrel=14
+pkgrel=15
 pkgdesc="Foxnet and various paraphernalia"
 arch=(any)
 depends=(python-psutil python-aiohttp nvme-cli foxnetstatsd 'python>=3.14' 'python<3.15')

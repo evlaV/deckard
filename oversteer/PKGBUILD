@@ -5,7 +5,7 @@
 pkgbase=oversteer
 pkgname=(oversteer oversteer-udev)
 pkgver=0.8.3
-pkgrel=3.5
+pkgrel=3.6
 pkgdesc='Graphical application to configure Logitech Wheels'
 arch=(any)
 url=https://github.com/berarma/oversteer

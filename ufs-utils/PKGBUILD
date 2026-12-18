@@ -2,7 +2,7 @@
 
 pkgname=ufs-utils
 pkgver=7.14.12
-pkgrel=1.5
+pkgrel=1.6
 pkgdesc="UFS utils"
 arch=('aarch64')
 url="https://github.com/SanDisk-Open-Source/ufs-utils"
