@@ -3,7 +3,7 @@
 pkgname=qualcomm-linux-graphics-driver-kgsl
 _srctag=20260908.2
 pkgver=${_srctag//-/.}
-pkgrel=7
+pkgrel=8
 arch=('any')
 license=('Apache-2.0')
 pkgdesc="Qualcomm graphics driver"
