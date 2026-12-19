@@ -1,8 +1,8 @@
 # Maintainer: Ludovico de Nittis <ludovico.denittis@collabora.com>
 
 pkgname=atomupd-daemon
-pkgver=0.20261110.0
-pkgrel=4
+pkgver=0.20261201.0
+pkgrel=1
 pkgdesc='Atomic updates daemon'
 arch=('x86_64' 'aarch64')
 url='https://github.com/evlav/atomupd-daemon'
@@ -11,19 +11,21 @@ makedepends=('git' 'glib2-devel' 'meson' 'python-dbusmock'
   'python>=3.14'
   'python<3.15'
 )
-depends=('dbus' 'glib2-devel' 'json-glib' 'steamos-atomupd-client' 'polkit' 'systemd')
+depends=('dbus' 'glib2' 'json-glib' 'steamos-atomupd-client' 'polkit' 'systemd')
 provides=("${pkgname}")
 conflicts=("${pkgname}")
 source=("${pkgname}::git+https://github.com/evlav/atomupd-daemon#tag=v${pkgver}")
-sha256sums=('680aa0a702a929625e6998d6c126002bdaf12302de631a320fada85fb822dc5d')
+sha256sums=('f025b498ded81db5734a6f48e03cb4193acb710ef86a6f72571d10620d2797f5')
 
 build() {
-  MESON_ARGS=()
-  if [[ "${CARCH}" == "aarch64" ]]; then
-    MESON_ARGS+=( -D authorized_user=steamos )
-  fi
+  # The uid-1000 user that may drive updates without admin authentication
+  local authorized_user
+  case "${CARCH}" in
+    x86_64)  authorized_user=deck ;;
+    aarch64) authorized_user=steamos ;;
+  esac
 
-  arch-meson "${pkgname}" build "${MESON_ARGS[@]}"
+  arch-meson "${pkgname}" build -D authorized_user="${authorized_user}"
   meson compile -C build
 }
 
