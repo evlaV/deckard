@@ -5,7 +5,7 @@ pkgname=steamos-customizations-deckard
 _srctag=deckard-20261208.1
 _srcver=${_srctag#deckard-}
 pkgver=${_srcver//-/.}
-pkgrel=6
+pkgrel=7
 pkgdesc='SteamOS customizations (Deckard fork) - This package installs various SteamOS-specific files'
 arch=('any')
 url='http://repo.steampowered.com'
@@ -114,7 +114,7 @@ sha256sums=('SKIP'
             'fb8237ad74d9adbd3dbd074ab51992fe8d50187cbc3954bc97ac29e1485da4c9'
             'd670286b06b2d1213397cbb19f864b855c8d8773321c33f30a9fa01c2933d690'
             '8a907f46e455bf26d6bf2f2c09cf28e4aed6e2105a74c870a3d61c49b554e2d1'
-            'ec9aaa5d06ecc8a8b244f0039cec22614eac97bb31266488a95aa7e92c4d84e9')
+            'd4bae8dd479bce90b2d31ea4061de2d376e56a079e4e29f911b3a565dec641ae')
 
 package() {
 	# Install specific pieces of configuration that we want

@@ -1,14 +1,38 @@
 #!/bin/bash
-# mkinitcpio post hook: wrap the initramfs built from our presets (see the
-# `linux-*-deckard.install` scriptlets in our kernel packages) in a U-Boot
-# legacy image header.
+# mkinitcpio post hook: wrap the boot initramfs in a U-Boot legacy image
+# header as /boot/initrd.uImage, which U-Boot loads alongside /boot/Image.
+#
+# Only the image built by our kernel package's own preset (see
+# `linux-deckard.install.in`: `default_image=/tmp/${pkgbase}-initrd.img`) for
+# the kernel that U-Boot actually boots is wrapped.  Any other mkinitcpio
+# output (kdumpst's kdump initramfs, `mkinitcpio -g ...` experiments, presets
+# for other kernels) is left alone, as it would be on upstream Arch.
+#
 # Arguments: <kernel image> <initramfs image> [<UKI>]
+# Environment: KERNELVERSION
 set -euo pipefail
 
+KERNEL="${1:-}"
 INITRD="${2:-}"
 UIMAGE="/boot/initrd.uImage"
 
-mkimage -A arm64 -O linux -T ramdisk -C none -d "${INITRD}" "${UIMAGE}.tmp"
+pkgbase=""
+if [[ -n "${KERNELVERSION:-}" && -r "/usr/lib/modules/${KERNELVERSION}/pkgbase" ]]; then
+	read -r pkgbase < "/usr/lib/modules/${KERNELVERSION}/pkgbase"
+fi
+
+if [[ -z "${pkgbase}" || "${INITRD}" != "/tmp/${pkgbase}-initrd.img" || ! "${KERNEL}" -ef /boot/Image ]]; then
+	echo "  -> Not the boot initramfs, leaving '${INITRD}' alone"
+	exit 0
+fi
+
+echo "  -> Wrapping '${INITRD}' as '${UIMAGE}' for ${KERNELVERSION}"
+# The legacy header name is limited to 31 characters
+mkimage -A arm64 -O linux -T ramdisk -C none -n "${KERNELVERSION:0:31}" \
+	-d "${INITRD}" "${UIMAGE}.tmp" >/dev/null
 chmod 644 "${UIMAGE}.tmp"
+sync -f "${UIMAGE}.tmp"
 mv -f "${UIMAGE}.tmp" "${UIMAGE}"
+
+# This is our preset's intermediate, nobody else needs it
 rm -f "${INITRD}"
