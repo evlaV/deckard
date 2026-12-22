@@ -5,7 +5,7 @@ pkgname=steamos-customizations-deckard
 _srctag=deckard-20261208.1
 _srcver=${_srctag#deckard-}
 pkgver=${_srcver//-/.}
-pkgrel=7
+pkgrel=8
 pkgdesc='SteamOS customizations (Deckard fork) - This package installs various SteamOS-specific files'
 arch=('any')
 url='http://repo.steampowered.com'
@@ -194,6 +194,9 @@ package() {
 
 	# Wrap the initramfs built from our kernels' mkinitcpio presets for U-Boot
 	install -TDm755 "${srcdir}/deckard-uimage" "${pkgdir}/usr/lib/initcpio/post/deckard-uimage"
+
+	# Mount point for the `syspersist` partition, mounted by the image fstab
+	install -d -m755 "${pkgdir}/persist"
 
 	# TODO: Make hibernation work
 	rm -rf "${pkgdir}/usr/lib/systemd/sleep.conf.d"
