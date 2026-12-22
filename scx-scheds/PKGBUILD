@@ -6,7 +6,7 @@
 pkgname=scx-scheds
 gitname=scx
 pkgver=1.1.4.linux.steamos.2
-pkgrel=5
+pkgrel=6
 pkgdesc="sched_ext schedulers"
 arch=('x86_64' 'aarch64')
 url="https://github.com/evlav/scx/-/tree/v$pkgver"
@@ -59,8 +59,7 @@ prepare() {
 build() {
   cd $gitname
   cargo build --profile release-tiny  -p scx_lavd
-  # Disable upx (the binary compressor) for now since it is broken with makepkg
-  # upx --best --lzma  target/release-tiny/scx_lavd
+  upx --best --lzma  target/release-tiny/scx_lavd
 }
 
 package() {
@@ -69,4 +68,3 @@ package() {
   install -Dm644 "services/scx.service" "${pkgdir}/usr/lib/systemd/system/scx.service"
   install -Dm755 "target/release-tiny/scx_lavd" "${pkgdir}/usr/bin/scx_lavd"
 }
-
